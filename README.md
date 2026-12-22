@@ -62,7 +62,7 @@ FIPAFI AR Experience is a browser-based mobile AR application. No app installati
 │
 ├── js/
 │   ├── dns.js              # Minigame logic
-│   ├── ascene.js           # World map logic
+│   ├── world.js            # World map logic
 │   ├── player.js           # Player viewer logic
 │   ├── stars.js            # Particle effects (shared)
 │   └── audio.js            # SFX system (shared)

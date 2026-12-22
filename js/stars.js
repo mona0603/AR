@@ -1,5 +1,5 @@
 // ============================================================
-//  CANVAS PARTÍCULAS
+//  1. CANVAS PARTÍCULAS
 // ============================================================
 const canvas = document.getElementById('star-canvas');
 const ctx    = canvas.getContext('2d');
@@ -14,7 +14,7 @@ resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
 // ============================================================
-//  DIBUJO DE ESTRELLA
+//  2. DIBUJO DE ESTRELLA
 // ============================================================
 function drawRoundedStar(ctx, cx, cy, outerR, innerR, points, color, alpha, rotation) {
   ctx.save();
@@ -54,7 +54,7 @@ function drawRoundedStar(ctx, cx, cy, outerR, innerR, points, color, alpha, rota
 }
 
 // ============================================================
-//  CREAR PARTÍCULAS
+//  3. CREAR PARTÍCULAS
 // ============================================================
 function crearParticulas(originX, originY) {
   if (particulas.length >= MAX_PARTICULAS) return;
@@ -85,7 +85,7 @@ function crearParticulas(originX, originY) {
 }
 
 // ============================================================
-//  LOOP DE ANIMACIÓN
+//  4. LOOP DE ANIMACIÓN
 // ============================================================
 function animate() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -107,7 +107,7 @@ function animate() {
 animate();
 
 // ============================================================
-//  EXPLOTAR DESDE UN BOTÓN
+//  5. EXPLOTAR DESDE UN BOTÓN
 // ============================================================
 function explotar(btn) {
   const rect = btn.getBoundingClientRect();

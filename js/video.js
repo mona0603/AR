@@ -1,64 +1,58 @@
 'use strict';
 
+/* =====================================================================
+   1. DATOS
+   ========================================================================== */
+// La clave es PAIS|CIUDAD, igual que la envía world.js
 const videoMap = {
-  'MEXICO|GDL':  'videos/gdl.mp4',
-  'MEXICO|CDMX': 'videos/cdmx.mp4',
-  'MEXICO|MTY':  'videos/mty.mp4',
-  'CANADA|VA':   'videos/vancouver.mp4',
-  'CANADA|TO':   'videos/toronto.mp4',
-  'USA|NY':      'videos/ny.mp4',
-  'USA|LA':      'videos/la.mp4',
-  'USA|KSC':     'videos/ksc.mp4'
+  'MEXICO|GDL':  'resources/videos/gdl.mp4',
+  'MEXICO|CDMX': 'resources/videos/cdmx.mp4',
+  'MEXICO|MTY':  'resources/videos/mty.mp4',
+  'CANADA|VAN':  'resources/videos/vancouver.mp4',
+  'CANADA|TO':   'resources/videos/toronto.mp4',
+  'USA|NY':      'resources/videos/ny.mp4',
+  'USA|LA':      'resources/videos/la.mp4',
+  'USA|KSC':     'resources/videos/ksc.mp4'
 };
 
 const effectNames = {
-  blur:       'Desenfoque',
-  pixel:      'Pixeleado',
-  saturation: 'Saturación',
-  thermal:    'Cámara térmica',
+  blur:       'Blur',
+  pixel:      'Pixelate',
+  saturation: 'Saturation',
+  thermal:    'Thermal',
   pastel:     'Pastel'
 };
 
+// Efectos que solo necesitan un filtro CSS
 const effectCss = {
   blur:       'blur(6px)',
-  saturation: 'saturate(1.8)',
+  saturation: 'saturate(1.8)'
 };
 
-// Valores por defecto del pastel
-let pastelValues = {
-  saturate:   0.75,
-  brightness: 1.25,
-  contrast:   0.95
-};
+// Valores del filtro pastel (cambian con los controles)
+const pastelValues = { saturate: 0.75, brightness: 1.25, contrast: 0.95 };
 
-let currentEffect   = null;
-let currentVideoSrc = null;
-let mainVideo       = null;
+const pastelSliders = [
+  { key: 'saturate',   label: 'Saturate',   min: 0,   max: 2 },
+  { key: 'brightness', label: 'Brightness', min: 0.5, max: 2 },
+  { key: 'contrast',   label: 'Contrast',   min: 0.5, max: 2 }
+];
 
-// ─── Paleta Iron (FLIR) ────────────────────────────────────
-const IRON_PALETTE = (function () {
+let currentEffect = null;
+let mainVideo     = null;
+
+/* =====================================================================
+   2. PALETA TÉRMICA (Iron / FLIR)
+   ========================================================================== */
+// Tabla de 256 colores interpolados a partir de los colores clave
+const IRON_PALETTE = (() => {
   const keys = [
-    [  0,   0,   0],
-    [ 28,   0,  51],
-    [ 56,   0, 102],
-    [ 84,   0, 153],
-    [100,   0, 190],
-    [110,   0, 170],
-    [130,   0, 140],
-    [155,   0,  90],
-    [175,   0,  40],
-    [195,   0,   5],
-    [215,  15,   0],
-    [232,  55,   0],
-    [244, 110,   0],
-    [252, 160,   0],
-    [255, 200,  10],
-    [255, 228,  60],
-    [255, 245, 140],
-    [255, 252, 210],
-    [255, 255, 255]
+    [0, 0, 0],      [28, 0, 51],     [56, 0, 102],    [84, 0, 153],
+    [100, 0, 190],  [110, 0, 170],   [130, 0, 140],   [155, 0, 90],
+    [175, 0, 40],   [195, 0, 5],     [215, 15, 0],    [232, 55, 0],
+    [244, 110, 0],  [252, 160, 0],   [255, 200, 10],  [255, 228, 60],
+    [255, 245, 140], [255, 252, 210], [255, 255, 255]
   ];
-
   const lut = new Uint8Array(256 * 3);
   const n   = keys.length - 1;
 
@@ -68,17 +62,19 @@ const IRON_PALETTE = (function () {
     const hi   = Math.min(lo + 1, n);
     const frac = t - lo;
 
-    lut[i * 3]     = Math.round(keys[lo][0] + frac * (keys[hi][0] - keys[lo][0]));
-    lut[i * 3 + 1] = Math.round(keys[lo][1] + frac * (keys[hi][1] - keys[lo][1]));
-    lut[i * 3 + 2] = Math.round(keys[lo][2] + frac * (keys[hi][2] - keys[lo][2]));
+    for (let c = 0; c < 3; c++) {
+      lut[i * 3 + c] = Math.round(keys[lo][c] + frac * (keys[hi][c] - keys[lo][c]));
+    }
   }
   return lut;
 })();
 
-//  ----- Filtro Pastel ------
-
+/* =====================================================================
+   3. FILTRO PASTEL
+   ========================================================================== */
 function buildPastelFilter() {
-  return `saturate(${pastelValues.saturate}) brightness(${pastelValues.brightness}) contrast(${pastelValues.contrast}) hue-rotate(10deg)`;
+  const { saturate, brightness, contrast } = pastelValues;
+  return `saturate(${saturate}) brightness(${brightness}) contrast(${contrast}) hue-rotate(10deg)`;
 }
 
 function showPastelPanel() {
@@ -87,13 +83,7 @@ function showPastelPanel() {
   const panel = document.createElement('div');
   panel.id = 'pastel-panel';
 
-  const sliders = [
-    { key: 'saturate',   label: 'Saturate', min: 0,   max: 2,   step: 0.01 },
-    { key: 'brightness', label: 'Brightness',      min: 0.5, max: 2,   step: 0.01 },
-    { key: 'contrast',   label: 'Contrast',   min: 0.5, max: 2,   step: 0.01 },
-  ];
-
-  sliders.forEach(({ key, label, min, max, step }) => {
+  pastelSliders.forEach(({ key, label, min, max }) => {
     const row = document.createElement('div');
     row.className = 'pastel-row';
 
@@ -101,23 +91,18 @@ function showPastelPanel() {
     lbl.textContent = label;
 
     const input = document.createElement('input');
-    input.type  = 'range';
-    input.min   = min;
-    input.max   = max;
-    input.step  = step;
-    input.value = pastelValues[key];
+    Object.assign(input, { type: 'range', min, max, step: 0.01 });
+    input.value = pastelValues[key];   // se asigna después de min y max
 
     input.addEventListener('input', () => {
       pastelValues[key] = parseFloat(input.value);
       mainVideo.style.filter = buildPastelFilter();
     });
 
-    row.appendChild(lbl);
-    row.appendChild(input);
+    row.append(lbl, input);
     panel.appendChild(row);
   });
 
-  // ← va en .video-play, no en .vc-sidebar
   document.querySelector('.video-play').appendChild(panel);
 }
 
@@ -125,27 +110,102 @@ function hidePastelPanel() {
   document.getElementById('pastel-panel')?.remove();
 }
 
-// ─── Helpers ───────────────────────────────────────────────
+/* =====================================================================
+   4. EFECTOS CON CANVAS
+   ========================================================================== */
+// Oculta el video y dibuja cada cuadro en un canvas con la función draw
+function createEffectCanvas(wrapper, draw) {
+  mainVideo.style.display = 'none';
 
-function getQueryParams() {
-  return new URLSearchParams(window.location.search);
+  const canvas  = document.createElement('canvas');
+  canvas.width  = 720;
+  canvas.height = 1280;
+  canvas.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+  const ctx = canvas.getContext('2d');
+
+  let rafId = null;
+
+  // El ciclo sigue activo aunque el video se pause, para poder reanudar
+  const loop = () => {
+    if (!mainVideo.paused && !mainVideo.ended) draw(ctx, canvas);
+    rafId = requestAnimationFrame(loop);
+  };
+  loop();
+
+  canvas._cleanup = () => {
+    cancelAnimationFrame(rafId);
+    mainVideo.style.display = '';
+  };
+
+  wrapper.appendChild(canvas);
 }
 
-function showVideo() {
-  document.querySelector('.video-play').style.display = '';
-  document.getElementById('video-warning').style.display = 'none';
+// Térmico: procesa en baja resolución y cambia el brillo por color
+function createThermalCanvas(wrapper) {
+  const off = document.createElement('canvas');
+  off.width  = 180;
+  off.height = 320;
+  const offCtx = off.getContext('2d', { willReadFrequently: true });
+
+  createEffectCanvas(wrapper, (ctx, canvas) => {
+    offCtx.drawImage(mainVideo, 0, 0, off.width, off.height);
+    const imgData = offCtx.getImageData(0, 0, off.width, off.height);
+    const px      = imgData.data;
+
+    for (let i = 0; i < px.length; i += 4) {
+      const lum = (px[i] * 76 + px[i + 1] * 150 + px[i + 2] * 29) >> 8;
+      px[i]     = IRON_PALETTE[lum * 3];
+      px[i + 1] = IRON_PALETTE[lum * 3 + 1];
+      px[i + 2] = IRON_PALETTE[lum * 3 + 2];
+    }
+
+    offCtx.putImageData(imgData, 0, 0);
+    ctx.imageSmoothingQuality = 'medium';
+    ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+  });
 }
 
-function showWarning() {
-  document.querySelector('.video-play').style.display = 'none';
-  document.getElementById('video-warning').style.display = '';
+// Pixeleado: reduce el cuadro y lo amplía sin suavizado
+function createPixelCanvas(wrapper) {
+  createEffectCanvas(wrapper, (ctx, canvas) => {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(mainVideo, 0, 0, 45, 80);
+    ctx.drawImage(canvas, 0, 0, 45, 80, 0, 0, canvas.width, canvas.height);
+  });
 }
 
+/* =====================================================================
+   5. APLICAR FILTROS
+   ========================================================================== */
+// Quita el filtro anterior y aplica el nuevo
+function applyEffect(effect) {
+  const wrapper = document.getElementById('video-wrapper');
+
+  const prevCanvas = wrapper.querySelector('canvas');
+  prevCanvas?._cleanup?.();
+  prevCanvas?.remove();
+
+  mainVideo.style.filter = 'none';
+  hidePastelPanel();
+
+  if (effect === 'thermal') { createThermalCanvas(wrapper); return; }
+  if (effect === 'pixel')   { createPixelCanvas(wrapper);   return; }
+
+  if (effect === 'pastel') {
+    mainVideo.style.filter = buildPastelFilter();
+    showPastelPanel();
+    return;
+  }
+
+  mainVideo.style.filter = effectCss[effect] || 'none';
+}
+
+// Con pastel no se muestra: el panel ocupa el mismo lugar
 function setFilterLabel(effect) {
   const label = document.getElementById('filters-name');
   if (!label) return;
-  label.textContent = effect ? effectNames[effect] : '';
-  label.style.display = effect ? '' : 'none';
+  label.textContent   = effect ? effectNames[effect] : '';
+  label.style.display = effect && effect !== 'pastel' ? 'block' : 'none';
 }
 
 function markActiveBtn(effect) {
@@ -154,170 +214,54 @@ function markActiveBtn(effect) {
   });
 }
 
-// ─── Canvas térmico ────────────────────────────────────────
-
-function createThermalCanvas(wrapper) {
-  mainVideo.style.display = 'none';
-
-  const canvas  = document.createElement('canvas');
-  canvas.width  = 720;
-  canvas.height = 1280;
-  canvas.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-  const W = 180, H = 320;
-  const off    = document.createElement('canvas');
-  off.width    = W;
-  off.height   = H;
-  const offCtx = off.getContext('2d', { willReadFrequently: true });
-
-  let rafId = null;
-
-  const drawFrame = () => {
-    if (mainVideo.paused || mainVideo.ended) return;
-    offCtx.drawImage(mainVideo, 0, 0, W, H);
-    const imgData = offCtx.getImageData(0, 0, W, H);
-    const px      = imgData.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const lum    = (px[i] * 76 + px[i+1] * 150 + px[i+2] * 29) >> 8;
-      px[i]        = IRON_PALETTE[lum * 3];
-      px[i + 1]    = IRON_PALETTE[lum * 3 + 1];
-      px[i + 2]    = IRON_PALETTE[lum * 3 + 2];
-    }
-    offCtx.putImageData(imgData, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'medium';
-    ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
-    rafId = requestAnimationFrame(drawFrame);
-  };
-
-  if (!mainVideo.paused) drawFrame();
-  else mainVideo.addEventListener('play', drawFrame, { once: true });
-
-  canvas._cleanup = () => {
-    cancelAnimationFrame(rafId);
-    mainVideo.style.display = '';
-  };
-
-  wrapper.appendChild(canvas);
-}
-
-// ─── Canvas pixelado ───────────────────────────────────────
-
-function createPixelCanvas(wrapper) {
-  mainVideo.style.display = 'none';
-
-  const canvas  = document.createElement('canvas');
-  canvas.width  = 720;
-  canvas.height = 1280;
-  canvas.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-
-  let rafId = null;
-
-  const drawFrame = () => {
-    if (mainVideo.paused || mainVideo.ended) return;
-    ctx.drawImage(mainVideo, 0, 0, 45, 80);
-    ctx.drawImage(canvas, 0, 0, 45, 80, 0, 0, 720, 1280);
-    rafId = requestAnimationFrame(drawFrame);
-  };
-
-  if (!mainVideo.paused) drawFrame();
-  else mainVideo.addEventListener('play', drawFrame, { once: true });
-
-  canvas._cleanup = () => {
-    cancelAnimationFrame(rafId);
-    mainVideo.style.display = '';
-  };
-
-  wrapper.appendChild(canvas);
-}
-
-// ─── Apply effect ──────────────────────────────────────────
-
-function applyEffect(effect) {
-  const wrapper = document.getElementById('video-wrapper');
-
-  const prevCanvas = wrapper.querySelector('canvas');
-  if (prevCanvas?._cleanup) prevCanvas._cleanup();
-  prevCanvas?.remove();
-
-  mainVideo.style.filter = 'none';
-  hidePastelPanel();  // ← siempre ocultar al cambiar efecto
-
-  if (effect === 'thermal') { createThermalCanvas(wrapper); return; }
-  if (effect === 'pixel')   { createPixelCanvas(wrapper);   return; }
-
-  if (effect === 'pastel') {
-    mainVideo.style.filter = buildPastelFilter();
-    showPastelPanel();  // ← mostrar panel
-    return;
-  }
-
-  mainVideo.style.filter = effectCss[effect] || 'none';
-}
-
-// ─── Render video (solo al inicio) ─────────────────────────
-
-function renderVideo(src) {
-  const wrapper = document.getElementById('video-wrapper');
-
-  mainVideo             = document.createElement('video');
-  mainVideo.autoplay    = true;
-  mainVideo.playsInline = true;
-  mainVideo.muted       = true;
-  mainVideo.loop        = true;
-  mainVideo.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
-
-  const source = document.createElement('source');
-  source.src   = src;
-  source.type  = 'video/mp4';
-
-  mainVideo.appendChild(source);
-  wrapper.appendChild(mainVideo);
-  mainVideo.load();
-  mainVideo.play().catch(() => {});
-}
-
-// ─── Efectos ───────────────────────────────────────────────
-
+// Tocar el filtro activo lo desactiva
 function selectEffect(effect) {
-  currentEffect = (currentEffect === effect) ? null : effect;
+  currentEffect = currentEffect === effect ? null : effect;
   applyEffect(currentEffect);
   setFilterLabel(currentEffect);
   markActiveBtn(currentEffect);
 }
 
-// ─── Sidebar ───────────────────────────────────────────────
+/* =====================================================================
+   6. INTERFAZ E INICIALIZACIÓN
+   ========================================================================== */
+function showWarning() {
+  document.querySelector('.video-play').style.display = 'none';
+  document.getElementById('video-warning').style.display = '';
+}
+
+function renderVideo(src) {
+  mainVideo = document.createElement('video');
+  Object.assign(mainVideo, { autoplay: true, playsInline: true, muted: true, loop: true });
+  mainVideo.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+
+  const source = document.createElement('source');
+  source.src  = src;
+  source.type = 'video/mp4';
+
+  mainVideo.appendChild(source);
+  document.getElementById('video-wrapper').appendChild(mainVideo);
+  mainVideo.load();
+  mainVideo.play().catch(() => {});
+}
 
 function initSidebar() {
-  const toggle = document.getElementById('sidebar-toggle');
-  const menu   = document.getElementById('vc-menu');
-
-  toggle.addEventListener('click', () => menu.classList.toggle('open'));
+  const menu = document.getElementById('vc-menu');
+  document.getElementById('sidebar-toggle')
+    .addEventListener('click', () => menu.classList.toggle('open'));
 
   document.querySelectorAll('.vcb[data-effect]').forEach(btn => {
     btn.addEventListener('click', () => selectEffect(btn.dataset.effect));
   });
 }
 
-// ─── Init ──────────────────────────────────────────────────
-
+// Lee ?pais=...&ciudad=... y carga el video correspondiente
 function init() {
-  const params = getQueryParams();
-  const pais   = params.get('pais');
-  const ciudad = params.get('ciudad');
-
-  if (!pais || !ciudad) { showWarning(); return; }
-
-  const key = `${pais}|${ciudad}`;
-  const src = videoMap[key];
+  const params = new URLSearchParams(window.location.search);
+  const src    = videoMap[`${params.get('pais')}|${params.get('ciudad')}`];
 
   if (!src) { showWarning(); return; }
 
-  currentVideoSrc = src;
-  showVideo();
   renderVideo(src);
   initSidebar();
 }

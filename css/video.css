@@ -1,8 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Grandstander:ital,wght@0,100..900;1,100..900&family=Pangolin&display=swap');
 
-/* =============================================
-   RESET
-   ============================================= */
+:root {
+    --sombra: 0 5px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* =====================================================================
+   1. BASE Y FONDO
+   ========================================================================== */
 * {
     margin: 0;
     padding: 0;
@@ -34,103 +38,101 @@ body::before {
     animation: gradient 10s linear infinite;
 }
 
-/* =============================================
-   BOTÓN VOLVER
-   ============================================= */
+/* =====================================================================
+   2. BOTÓN DE REGRESO
+   ========================================================================== */
 #close {
     position: absolute;
     top: 8px;
     left: 8px;
-    background-color: white;
-    border-radius: 100%;
-    font-size: 16px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+    z-index: 5;
+    display: flex;
     width: 45px;
     aspect-ratio: 1/1;
     padding: 5px;
-    z-index: 5;
-    text-decoration: none;
-    display: flex;
-}
-#close span {
-    background: linear-gradient(#ec7a7a, #e01c1c);
-    flex: 1;
-    aspect-ratio: 1/1;
+    background-color: white;
     border-radius: 100%;
+    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+    font-size: 16px;
+    text-decoration: none;
+}
+
+#close span {
+    flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
+    aspect-ratio: 1/1;
+    background: linear-gradient(#ec7a7a, #e01c1c);
+    border-radius: 100%;
     color: white;
 }
 
-/* =============================================
-   CONTENEDOR DE VIDEO (4:5 = 720x900)
-   El contenedor respeta exactamente el ratio
-   del video. Se ajusta a la pantalla usando
-   la dimensión limitante (alto o ancho).
-   ============================================= */
+/* =====================================================================
+   3. REPRODUCTOR (9:16, se ajusta a la pantalla)
+   ========================================================================== */
 .video-play {
-    aspect-ratio: 9 / 16;  /* 720×1280 = 9:16 */
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 9 / 16;
     width: min(100vw - 32px, 720px);
     max-height: calc(100dvh - 60px);
-    /* background-color: #000; */
     border-radius: 15px;
     overflow: hidden;
-    z-index: 1;
-
-    position: relative;
-
 }
 
 #video-wrapper {
-    /* background-color: red; */
-    width: 100%;
-    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 100%;
 }
 
-/* El video o canvas dentro del wrapper
-   nunca debe recortarse ni deformarse      */
+/* cover: llena el espacio sin deformar */
 #video-wrapper video,
 #video-wrapper canvas {
     width: 100% !important;
     height: 100% !important;
-    object-fit: cover !important;  /* ← cover para que llene sin barras */
+    object-fit: cover !important;
 }
 
-/* =============================================
-   BARRA LATERAL SUPERPUESTA
-   ============================================= */
+/* =====================================================================
+   4. BARRA LATERAL DE FILTROS
+   ========================================================================== */
 .vc-sidebar {
     position: absolute;
     top: 0;
     right: 0;
-    width: 60px;
-    height: 100%;
     z-index: 10;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 12px 0;
     gap: 10px;
+    width: 60px;
+    height: 100%;
+    padding: 12px 0;
     border-radius: 15px 0 0 15px;
-    /* background-color: yellow; */
+}
+
+/* Botones circulares */
+.vcb-toggle,
+.vcb {
+    flex-shrink: 0;
+    width: 44px;
+    aspect-ratio: 1/1;
+    padding: 6px;
+    background: white;
+    border-radius: 100%;
+    box-shadow: var(--sombra);
+    cursor: pointer;
 }
 
 .vcb-toggle {
-    background: white;
     border: none;
-    cursor: pointer;
-    width: 44px;
-    aspect-ratio: 1/1;
-    border-radius: 100%;
-    padding: 6px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.5);
-    flex-shrink: 0;
 }
 
+/* Menú desplegable */
 .vc-menu {
     display: flex;
     flex-direction: column;
@@ -148,30 +150,19 @@ body::before {
     transform: translateY(0);
 }
 
-.vcb {
-    width: 44px;
-    aspect-ratio: 1/1;
-    border-radius: 100%;
-    background: white;
-    padding: 6px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.5);
-    flex-shrink: 0;
-    cursor: pointer;
-}
-
-/* Gradiente base (verde) para todos los botones */
 .vcb-img {
-    width: 100%;
-    aspect-ratio: 1/1;
-    background: linear-gradient(135deg, #92d677 0%, #318b30 100%);
-    border-radius: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    color: white;
+    width: 100%;
+    aspect-ratio: 1/1;
     padding: 3px;
+    background: linear-gradient(135deg, #92d677 0%, #318b30 100%);
+    border-radius: 100%;
+    color: white;
+    overflow: hidden;
 }
+
 .vcb-img img {
     display: block;
     width: 100%;
@@ -179,88 +170,42 @@ body::before {
     object-fit: contain;
 }
 
-/* Gradiente especial para el botón Pastel */
-/* .vcb-img--pastel {
-    background: linear-gradient(135deg, #f9c6e0 0%, #c9a0dc 100%);
-} */
-
-/* =============================================
-   MENSAJE SIN VIDEO
-   ============================================= */
-.video-warning {
-    background-color: white;
-    padding: 10px;
-    border-radius: 15px;
-}
-.vw-txt {
-    border-radius: 15px;
-    padding: 10px;
-    border: 2px dashed grey;
-    background: repeating-linear-gradient(
-        45deg,
-        rgba(128, 128, 128, 0.3), rgba(128, 128, 128, 0.3) 5px,
-        #ffffff 5px, #ffffff 25px
-    );
-    font-size: 22px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    text-align: center;
-    opacity: .3;
-}
-
-/* =============================================
-   ESTADO ACTIVO
-   ============================================= */
-/* .vcb--active .vcb-img {
-    background: linear-gradient(135deg, #ffda74 0%, #db7c0e 100%);
-    box-shadow: 0 0 0 3px white;
-}
-
-/* Pastel activo: mantiene su propio color con ring 
-.vcb--pastel.vcb--active .vcb-img {
-    background: linear-gradient(135deg, #f9c6e0 0%, #c9a0dc 100%);
-    box-shadow: 0 0 0 3px white, 0 0 0 5px #c9a0dc;
-} */
-
-/* =============================================
-   ETIQUETA FILTRO ACTIVO
-   ============================================= */
+/* =====================================================================
+   5. NOMBRE DEL FILTRO ACTIVO
+   ========================================================================== */
 .filters-name {
+    display: none;   /* video.js lo muestra */
     position: absolute;
     bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
-    background-color: rgba(0, 0, 0, 0.45);
-    color: white;
-    border-radius: 15px;
     padding: 4px 14px;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-radius: 15px;
+    color: white;
     font-size: 16px;
     font-weight: 900;
     white-space: nowrap;
     pointer-events: none;
-    display: none;
 }
 
-/* PASTEL */
-
+/* =====================================================================
+   6. PANEL DEL FILTRO PASTEL
+   ========================================================================== */
 #pastel-panel {
     position: absolute;
     bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(6px);
-    border-radius: 10px;
-    padding: 10px 14px;
+    z-index: 20;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    z-index: 20;
     min-width: 180px;
-
-    /* box-shadow: 0 5px 2px rgba(0, 0, 0, 0.5); */
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(6px);
+    border-radius: 10px;
 }
 
 .pastel-row {
@@ -270,9 +215,9 @@ body::before {
 }
 
 .pastel-row span {
+    color: white;
     font-size: 12px;
     font-weight: 700;
-    color: white;
     letter-spacing: 0.5px;
 }
 
@@ -282,10 +227,36 @@ body::before {
     cursor: pointer;
 }
 
-/* =============================================
-   ANIMACIÓN FONDO
-   ============================================= */
+/* =====================================================================
+   7. MENSAJE SIN VIDEO
+   ========================================================================== */
+.video-warning {
+    padding: 10px;
+    background-color: white;
+    border-radius: 15px;
+}
+
+.vw-txt {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px dashed grey;
+    border-radius: 15px;
+    background: repeating-linear-gradient(
+        45deg,
+        rgba(128, 128, 128, 0.3), rgba(128, 128, 128, 0.3) 5px,
+        #ffffff 5px, #ffffff 25px);
+    font-size: 22px;
+    text-align: center;
+    opacity: 0.3;
+}
+
+/* =====================================================================
+   8. ANIMACIONES
+   ========================================================================== */
 @keyframes gradient {
-    from { background-position: -50px 0,   -50px 0,   0px 0,   0px 0; }
-    to   { background-position:  50px 100px, 50px 100px, 100px 100px, 100px 100px; }
+    from { background-position: -50px 0, -50px 0, 0 0, 0 0; }
+    to   { background-position: 50px 100px, 50px 100px, 100px 100px, 100px 100px; }
 }

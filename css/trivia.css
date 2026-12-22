@@ -1,5 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Grandstander:ital,wght@0,100..900;1,100..900&family=Pangolin&display=swap');
 
+:root {
+    --verde-fondo: linear-gradient(360deg, #8bd636, #9fd184);
+    --rojo: linear-gradient(#ec7a7a, #e01c1c);
+    --naranja: #e48e2b;
+    --sombra: 0 5px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* =====================================================================
+   1. BASE Y FONDO
+   ========================================================================== */
 * {
     margin: 0;
     padding: 0;
@@ -8,7 +18,7 @@
 
 body {
     font-family: "Grandstander", cursive;
-    background: linear-gradient(360deg, #8bd636, #9fd184);
+    background: var(--verde-fondo);
     position: relative;
     height: 100dvh;
     display: flex;
@@ -16,6 +26,7 @@ body {
     align-items: center;
 }
 
+/* Patrón animado */
 body::before {
     content: "";
     position: absolute;
@@ -30,245 +41,220 @@ body::before {
     animation: gradient 10s linear infinite;
 }
 
-#close{
+/* =====================================================================
+   2. BOTÓN DE REGRESO
+   ========================================================================== */
+#close {
     position: absolute;
     top: 8px;
     left: 8px;
-    background-color: white;
-    border-radius: 100%;
-    font-size: 16px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-
+    z-index: 5;
     width: 45px;
-
-    
     aspect-ratio: 1/1;
     padding: 5px;
-    z-index: 5;
+    background-color: white;
+    border-radius: 100%;
+    box-shadow: var(--sombra);
+    font-size: 16px;
     text-decoration: none;
 }
-#close span{
-    background: linear-gradient(#ec7a7a, #e01c1c);
-    flex: 1;
-    aspect-ratio: 1/1;
-    border-radius: 100%;
+
+#close span {
     display: flex;
     justify-content: center;
     align-items: center;
+    aspect-ratio: 1/1;
+    background: var(--rojo);
+    border-radius: 100%;
     color: white;
 }
 
+/* =====================================================================
+   3. CONTENEDOR PRINCIPAL
+   ========================================================================== */
 .container {
-    /* background-color: white; */
-    border-radius: 15px;
-    /* padding: 15px; */
-    
-    text-align: center;
-    width: 90%;
     position: relative;
-
     display: flex;
     flex-direction: column;
     gap: 20px;
-}
-.c-sections{
-    /* background-color: pink; */
-    width: 80%;
-    display: flex;
-    gap: 5px;
-}
-.c-sections span{
-    padding: 7px 0;
-    background-color: #f7bd00;
-    border-top: 7px solid white;
-    border-left: 7px solid white;
-    border-right: 7px solid white;
-    /* background: repeating-linear-gradient( 
-        45deg, #faeddd, #faeddd 2px, #fdf8f2 2px, 
-        #fdf8f2 20px); */
-    /* border: 1px solid black; */
-    border-radius: 20px 20px 0px 0;
-    flex: 1;
-    font-weight: 900;
-    color: white;
+    width: 90%;
+    border-radius: 15px;
+    text-align: center;
 }
 
 .container-wrapper {
-    background-color: white;
-    padding: 10px;
-    border-radius: 15px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-    /* margin-bottom: 20px; */
-
     position: relative;
-}
-
-.cw-header {
     padding: 10px;
-    gap: 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    /* background-color: #ffd358; */
-    background: linear-gradient(135deg, #ffda74 0%, #db7c0e 100%);
+    background-color: white;
     border-radius: 15px;
+    box-shadow: var(--sombra);
 }
 
-.c-rewind{
-    background-color: white;
+/* =====================================================================
+   4. BOTÓN DE REINICIO
+   ========================================================================== */
+.c-rewind {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -75%);
     width: 70px;
     aspect-ratio: 1/1;
-    border-radius: 100%;
-    top: 0%;
-    left: 50%;
-    position: absolute;
-    transform: translate(-50%, -75%);
     padding: 10px;
-
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+    background-color: white;
+    border-radius: 100%;
+    box-shadow: var(--sombra);
+    filter: grayscale(.2) brightness(0.6);
+    transition: filter 0.3s;
 }
+
+.c-rewind.unlocked {
+    filter: none;
+}
+
 .c-rewind img {
     display: block;
     width: 100%;
     object-fit: contain;
-    /* padding: 5px; */
     background: linear-gradient(135deg, #fff674 0%, #e68414 100%);
-
     border-radius: 100%;
 }
 
-.cw-circle {
-    width: 30px;
-    aspect-ratio: 1/1;
-    background: linear-gradient(360deg, #8bd636, #9fd184);
-    border-radius: 100%;
-    border-top: 4px solid grey;
+/* =====================================================================
+   5. ENCABEZADO Y BARRA DE PROGRESO
+   ========================================================================== */
+.cw-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: linear-gradient(135deg, #ffda74 0%, #db7c0e 100%);
+    border-radius: 15px;
 }
 
-.cwq-wrapper{
+h1 {
+    margin-top: 10px;
+    color: white;
+    font-size: 50px;
+}
+
+.cw-progress {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 5px;
+    background-color: white;
+    border-radius: 20px;
+}
+
+.cwp-bg {
+    background: linear-gradient(180deg, #6d6d6d, #3f3f3f);
+    border-radius: 20px;
+}
+
+.cwp-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 50%;
+    background: repeating-linear-gradient(
+        45deg,
+        #f7bd00, #f7bd00 3px,
+        #f7d200 3px, #f7d200 15px);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+#percent {
+    color: white;
+    font-size: small;
+}
+
+/* =====================================================================
+   6. PREGUNTA
+   ========================================================================== */
+.cwq-wrapper {
     padding-top: 10px;
-    /* background-color: #ffefc5; */
     background-color: white;
     border-radius: 0 0 15px 15px;
 }
 
 .cw-questions {
+    position: relative;
     display: flex;
     flex-direction: column;
-    border-radius: 15px;
-
-    position: relative;
     border: 2px dashed #e48e2b42;
-    background: repeating-linear-gradient( 
-        45deg, #e48e2b28, #e48e2b28 2px, #e48e2b10 2px, 
-        #e48e2b10 20px);
+    border-radius: 15px;
+    background: repeating-linear-gradient(
+        45deg,
+        #e48e2b28, #e48e2b28 2px,
+        #e48e2b10 2px, #e48e2b10 20px);
 }
 
-h1 {
-    color: white;
-    font-size: 50px;
-    margin-top: 10px;
-}
-.cw-progress{
-    background-color: white;
-    border-radius: 20px;
-    width: 100%;
-    padding: 5px;
-    margin-bottom: 10px;
-}
-.cwp-bg{
-    background-color: rgb(94, 94, 94);
-    background: linear-gradient(180deg, #6d6d6d, #3f3f3f);
-    /* border-top: 2px solid black; */
-    border-radius: 20px;
-}
-.cwp-bar{
-    /* background-color: #f7d200; */
-    background: repeating-linear-gradient( 
-        45deg, #f7bd00, #f7bd00 3px, #f7d200 3px, 
-        #f7d200 15px);
-    border-radius: 20px;
-    width: 50%;
-
-    transition: width 0.4s ease;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    /* position: relative; */
-}
-#percent{
-    color: white;
-    font-size: small;
-}
-
-.levels{
-    /* background-color: pink; */
+/* Contador de preguntas */
+.levels {
     position: absolute;
-    top: 0%;
+    top: 0;
     left: 50%;
     transform: translate(-50%, -50%);
 }
-.levels span{
-    background-color: #e48e2b;
+
+.levels span {
     padding: 5px 15px;
+    background-color: var(--naranja);
     border-radius: 20px;
     color: white;
     font-size: small;
 }
 
 .question {
-    margin-top: 20px;
-    margin-bottom: 10px;
+    margin: 20px 0 10px;
+    padding: 0 10px;
+    color: var(--naranja);
     font-size: 20px;
-    color: #e48e2b;
     font-weight: 900;
-    padding-left: 10px;
-    padding-right: 10px;
 }
 
+/* =====================================================================
+   7. RESPUESTAS
+   ========================================================================== */
 .options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
 }
 
 .option {
-    font-family: "Grandstander", cursive;
-    color: white;
-    padding: 10px 20px;
-    width: 100%;
-    border: none;
-    border-radius: 30px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background 0.3s, opacity 0.3s, border-color 0.3s;
-    /* background: linear-gradient(180deg, #ffd358, #ffd358); */
-    background: linear-gradient(180deg, #8bd636, #7cc057);
-    border: 7px solid white;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-
     display: flex;
     justify-content: space-between;
     align-items: center;
+    width: 100%;
+    padding: 10px 20px;
+    background: linear-gradient(180deg, #8bd636, #7cc057);
+    border: 7px solid white;
+    border-radius: 30px;
+    box-shadow: var(--sombra);
+    color: white;
+    font-family: "Grandstander", cursive;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.3s, opacity 0.3s, border-color 0.3s;
 }
-.option i{
+
+.option i {
     opacity: .5;
 }
 
-/* Answer feedback states */
+/* Estados de la respuesta */
 .option.correct {
     background: linear-gradient(180deg, #8bd636, #79af5c) !important;
-    /* border-bottom: 4px solid #1b5e20 !important; */
     opacity: 1 !important;
     transform: scale(1.03);
 }
 
 .option.wrong {
-    background: linear-gradient(180deg, #ec7a7a, #e01c1c) !important;
-    /* border-bottom: 4px solid #7f0000 !important; */
+    background: var(--rojo) !important;
     opacity: 1 !important;
 }
 
@@ -276,86 +262,98 @@ h1 {
     opacity: 0.35;
 }
 
+/* =====================================================================
+   8. RESULTADO Y SUBIDA DE NIVEL
+   ========================================================================== */
 .result {
-    font-size: 20px;
+    color: white;
+    font-size: medium;
+    font-weight: bold;
 }
 
 .level-up {
-    font-size: 24px;
     color: #ffd700;
+    font-size: 24px;
 }
 
-.lvl-select{
-    /* background-color: pink; */
+/* =====================================================================
+   9. SELECTOR DE NIVEL
+   ========================================================================== */
+.lvl-select {
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     gap: 10px;
 }
-.lvls-btn{
-    border-radius: 100%;
-    border: none;
 
+.lvls-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: 70px;
     aspect-ratio: 1/1;
-    background-color: white;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
     padding: 7px;
-}
-.lvls-btn img{
-    width: 100%;
+    background-color: white;
+    border: none;
     border-radius: 100%;
+    box-shadow: var(--sombra);
+}
+
+.lvls-btn img {
+    width: 100%;
     aspect-ratio: 1/1;
     padding: 5px;
-    /* background-color: red; */
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    border-radius: 100%;
 }
+
 .lvls-btn:nth-child(1) img { background: linear-gradient(#92d677, #318b30); }
 .lvls-btn:nth-child(2) img { background: linear-gradient(#ffd358, #e48e2b); }
 .lvls-btn:nth-child(3) img { background: linear-gradient(#87adff, #5a7fcf); }
-.lvls-btn:nth-child(4) img { background: linear-gradient(#ec7a7a, #e01c1c); }
+.lvls-btn:nth-child(4) img { background: var(--rojo); }
 
+/* Niveles no seleccionados */
 .lvls-btn:not(.lvl-active) {
-  /* opacity: 0.4; */
-  filter: grayscale(.2) brightness(0.6);
-  transition: filter 0.3s;
+    filter: grayscale(.2) brightness(0.6);
+    transition: filter 0.3s;
 }
-.result{
-    font-size: medium;
-    font-weight: bold;
+
+/* =====================================================================
+   10. ELEMENTOS DESACTIVADOS EN EL HTML
+   ========================================================================== */
+.c-sections {
+    display: flex;
+    gap: 5px;
+    width: 80%;
+}
+
+.c-sections span {
+    flex: 1;
+    padding: 7px 0;
+    background-color: #f7bd00;
+    border-top: 7px solid white;
+    border-left: 7px solid white;
+    border-right: 7px solid white;
+    border-radius: 20px 20px 0 0;
     color: white;
+    font-weight: 900;
 }
 
-.c-rewind {
-  filter: grayscale(.2) brightness(0.6);
-  transition: filter 0.3s;
+.cw-circle {
+    width: 30px;
+    aspect-ratio: 1/1;
+    background: var(--verde-fondo);
+    border-top: 4px solid grey;
+    border-radius: 100%;
 }
 
-.c-rewind.unlocked {
-  filter: none;
-}
-
-/* ANIMATIONS */
+/* =====================================================================
+   11. ANIMACIONES
+   ========================================================================== */
 @keyframes gradient {
     from {
-        background-position:
-            -50px 0,
-            -50px 0,
-            0px 0,
-            0px 0;
+        background-position: -50px 0, -50px 0, 0 0, 0 0;
     }
     to {
-        background-position:
-            50px 100px,
-            50px 100px,
-            100px 100px,
-            100px 100px;
+        background-position: 50px 100px, 50px 100px, 100px 100px, 100px 100px;
     }
 }

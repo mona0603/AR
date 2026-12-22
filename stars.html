@@ -5,51 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stars</title>
   <link rel="icon" href="resources/UI/premio-de-futbol.png" type="image/png">
-  
+
+  <!-- A-Frame, MindAR y extras (animaciones del modelo), en este orden -->
   <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
-  
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-  integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
-  crossorigin="anonymous" referrerpolicy="no-referrer" />
-  
+
+  <!-- Iconos, fuentes y estilos propios -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="css/stars.css">
 </head>
+
 <body>
 
+  <!-- =====================================================================
+                               INTERFAZ GENERAL
+  ========================================================================== -->
+  <!-- Lienzo para efectos -->
   <canvas id="star-canvas"></canvas>
 
+  <!-- Volver al menú -->
   <a id="close" href="menu.html" data-sfx>
     <span><i class="fa-solid fa-chevron-left"></i></span>
   </a>
 
+  <!-- Mensaje emergente -->
   <div id="mensaje-overlay">
     <p id="mensaje-texto"></p>
     <button onclick="cerrarMensaje()">Cerrar</button>
   </div>
 
+
+  <!-- =====================================================================
+                                  CONTROLES
+  ========================================================================== -->
+  <!-- Animaciones del jugador -->
   <div id="animation-controls">
+    <!-- Bloqueo -->
     <div class="btn-img" id="btn-anim-2" onclick="reproducirAnimacion('block'); explotar(this)" data-sfx>
       <img src="resources/UI/bloqueo.png" alt="">
     </div>
+    <!-- Triste -->
     <div class="btn-img" id="btn-anim-3" onclick="reproducirAnimacion('Armature.001|mixamo.com|Layer0.002'); explotar(this)" data-sfx>
       <img src="resources/UI/triste.png" alt="">
     </div>
+    <!-- Pase -->
     <div class="btn-img" id="btn-anim-1" onclick="reproducirAnimacion('pass'); explotar(this)" data-sfx>
       <img src="resources/UI/pase.png" alt="">
     </div>
+    <!-- Saludo -->
     <div class="btn-img" id="btn-anim-4" onclick="reproducirAnimacion('wave'); explotar(this)" data-sfx>
       <img src="resources/UI/feliz.png" alt="">
     </div>
   </div>
 
+  <!-- País y estadísticas del jugador -->
   <div id="texture-controls">
+    <!-- País -->
     <div class="country-w" data-sfx>
       <div class="country-img">
         <img src="resources/UI/" alt="" id="country">
       </div>
     </div>
+
+    <!-- Nivel -->
     <div class="lvl-wrapper">
       <div class="lvl-ui">
         <div class="lvl-no">
@@ -64,6 +87,8 @@
         </div>
       </div>
     </div>
+
+    <!-- Fuerza -->
     <div class="p-wrapper">
       <div class="p-ui">
         <div class="p-no">
@@ -74,6 +99,8 @@
         </div>
       </div>
     </div>
+
+    <!-- Total -->
     <div class="t-wrapper">
       <div class="t-ui">
         <div class="t-no">
@@ -84,14 +111,24 @@
         </div>
       </div>
     </div>
-    <button id="trivia" onclick="window.location.href='trivia.html'" data-sfx><i class="fa-solid fa-hashtag"></i></button>
+
+    <!-- Ir a la trivia -->
+    <button id="trivia" onclick="window.location.href='trivia.html'" data-sfx>
+      <i class="fa-solid fa-hashtag"></i>
+    </button>
   </div>
 
+  <!-- Jugador anterior / siguiente -->
   <div class="btn-prev-next">
     <div id="prev-btn" data-sfx><span><i class="fa-solid fa-chevron-left"></i></span></div>
     <div id="next-btn" data-sfx><span><i class="fa-solid fa-chevron-right"></i></span></div>
   </div>
 
+
+  <!-- =====================================================================
+                                 INFORMACIÓN
+  ========================================================================== -->
+  <!-- Nombre y descripción del jugador -->
   <div class="ui-player">
     <div class="ui-header">
       <div class="ui-title">
@@ -107,14 +144,18 @@
     </div>
   </div>
 
+  <!-- Cartas (contenido de ejemplo) -->
   <div class="card-stack" style="display: none;">
     <div class="card" data-sfx><span>This is an example.</span></div>
     <div class="card" data-sfx><span>This is an example.</span></div>
   </div>
 
-  <!-- ================= AR ================= -->
+
+  <!-- =====================================================================
+                                  ESCENA AR
+  ========================================================================== -->
   <a-scene
-    mindar-image="imageTargetSrc: ./targets/countries.mind;
+    mindar-image="imageTargetSrc: resources/targets/countries.mind;
                   autoStart: true;
                   uiScanning: no;
                   filterMinCF: 0.05;
@@ -125,212 +166,151 @@
     cursor="rayOrigin: mouse"
     raycaster="objects: .clickable; far: 100">
 
+    <!-- Modelo 3D compartido por todos los marcadores -->
     <a-assets>
-      <a-asset-item id="player-model" src="./models/playerfix.glb"></a-asset-item>
+      <a-asset-item id="player-model" src="resources/models/playerfix.glb"></a-asset-item>
     </a-assets>
 
+    <!-- Índice 0: sin usar -->
     <!-- <a-entity mindar-image-target="targetIndex: 0"></a-entity> -->
 
-    <!-- boznia → index 1 -->
+    <!-- 1: Bosnia (modelo principal) -->
     <a-entity mindar-image-target="targetIndex: 1">
       <a-entity scale=".7 .7 .7">
         <a-entity id="anchor">
-          <a-entity
-            id="player-padre"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity id="player-padre" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- brazil → index 2 -->
+    <!-- 2: Brasil -->
     <a-entity mindar-image-target="targetIndex: 2">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- canada → index 3 -->
+    <!-- 3: Canadá -->
     <a-entity mindar-image-target="targetIndex: 3">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- qatar → index 4 -->
+    <!-- 4: Qatar -->
     <a-entity mindar-image-target="targetIndex: 4">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- korea → index 5 -->
+    <!-- 5: Corea -->
     <a-entity mindar-image-target="targetIndex: 5">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- eua → index 6 -->
+    <!-- 6: Estados Unidos -->
     <a-entity mindar-image-target="targetIndex: 6">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- escocia → index 7 -->
+    <!-- 7: Escocia -->
     <a-entity mindar-image-target="targetIndex: 7">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- haiti → index 8 -->
+    <!-- 8: Haití -->
     <a-entity mindar-image-target="targetIndex: 8">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- marruecos → index 9 -->
+    <!-- 9: Marruecos -->
     <a-entity mindar-image-target="targetIndex: 9">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- mexico → index 10 -->
+    <!-- 10: México -->
     <a-entity mindar-image-target="targetIndex: 10">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- rcheca → index 11 -->
+    <!-- 11: República Checa -->
     <a-entity mindar-image-target="targetIndex: 11">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- sudafrica → index 12 -->
+    <!-- 12: Sudáfrica -->
     <a-entity mindar-image-target="targetIndex: 12">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- suiza → index 13 -->
+    <!-- 13: Suiza -->
     <a-entity mindar-image-target="targetIndex: 13">
       <a-entity scale=".7 .7 .7">
         <a-entity>
-          <a-entity
-            class="player-instance"
-            gltf-model="#player-model"
-            position="0 0 0"
-            rotation="0 0 0"
-            touch-rotate>
-          </a-entity>
+          <a-entity class="player-instance" gltf-model="#player-model"
+            position="0 0 0" rotation="0 0 0" touch-rotate></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
 
+    <!-- Iluminación -->
     <a-light type="ambient"     color="#ffffff" intensity="0.8"></a-light>
     <a-light type="directional" color="#ffffff" intensity="1.2" position="0 5 0"></a-light>
     <a-light type="directional" color="#ffffff" intensity="0.6" position="5 3 -5"></a-light>
     <a-light type="point"       color="#ffffff" intensity="0.8" position="0 3 3"></a-light>
 
+    <!-- Cámara fija con cursor central -->
     <a-camera fov="60" position="0 0 0"
       look-controls="enabled: false"
       wasd-controls="enabled: false">
@@ -346,9 +326,14 @@
     </a-camera>
 
   </a-scene>
-  
-  <script src="js/audio.js"></script>
+
+
+  <!-- =====================================================================
+                                   SCRIPTS
+  ========================================================================== -->
+  <script src="js/audio.js"></script>  <!-- Audio compartido -->
   <script src="js/stars.js"></script>
   <script src="js/player.js"></script>
+
 </body>
 </html>

@@ -1,82 +1,95 @@
 // ============================================================
-//  MENÚ — abrir / cerrar
+//  1. ELEMENTOS DEL DOM
 // ============================================================
 const menuBtn    = document.getElementById('menuBtn');
 const menuExpand = document.getElementById('menuExpand');
 const closeMenu  = document.getElementById('closeMenu');
 const overlay    = document.getElementById('overlay');
 
+// ============================================================
+//  2. MENÚ: ABRIR / CERRAR
+// ============================================================
+
+// Muestra u oculta el panel y el fondo oscuro
+function setMenu(isOpen) {
+  menuExpand.classList.toggle('active', isOpen);
+  overlay.classList.toggle('active', isOpen);
+}
+
 function openMenu() {
-  menuExpand.classList.add('active');
-  overlay.classList.add('active');
+  setMenu(true);
 }
-
 function closeMenuFn() {
-  menuExpand.classList.remove('active');
-  overlay.classList.remove('active');
+  setMenu(false);
 }
 
-menuBtn.addEventListener('click', openMenu);
-closeMenu.addEventListener('click', closeMenuFn);
-overlay.addEventListener('click', closeMenuFn);   // cerrar al tocar fuera
+// ============================================================
+//  3. AUDIO: ESTADO Y PREFERENCIAS
+// ============================================================
 
-// ============================================================
-//  AUDIO — estado inicial (ambos ON)
-// ============================================================
+// Estado inicial: ambos encendidos
 const audioState = {
   sfx:   true,
   music: true,
 };
 
-// Lee las preferencias guardadas en localStorage
-// Si el usuario apagó algo antes, se restaura el estado
-['sfx', 'music'].forEach(key => {
-  const saved = localStorage.getItem(`audio_${key}`);
-  if (saved === '0') audioState[key] = false;
-  applyToggle(key);   // aplica visualmente el estado guardado
-});
+// Iconos de cada interruptor según su estado
+const AUDIO_ICONS = {
+  sfx:   { on: 'music_note', off: 'music_off' },
+  music: { on: 'volume_up',  off: 'volume_off' },
+};
 
-// ============================================================
-//  applyToggle — sincroniza CSS con el estado actual
-// ============================================================
+// Sincroniza la interfaz y la música con el estado, y lo guarda
 function applyToggle(key) {
   const isOn = audioState[key];
   const btn  = document.getElementById(`${key}Btn`);
   const icon = document.getElementById(`${key}-icon`);
 
   btn.classList.toggle('on', isOn);
+  icon.textContent = isOn ? AUDIO_ICONS[key].on : AUDIO_ICONS[key].off;
 
-  if (key === 'sfx') {
-    icon.textContent = isOn ? 'music_note' : 'music_off';
-  } else {
-    icon.textContent = isOn ? 'volume_up' : 'volume_off';
-
-    // ← Pausa o reanuda la música de fondo
-    if (window.bgMusic) {
-      if (isOn) {
-        window.bgMusic.play();
-      } else {
-        window.bgMusic.pause();
-      }
+  // Pausa o reanuda la música de fondo (si ya existe)
+  if (key === 'music' && window.bgMusic) {
+    if (isOn) {
+      // El navegador puede bloquear la reproducción automática
+      window.bgMusic.play()?.catch(() => {});
+    } else {
+      window.bgMusic.pause();
     }
   }
 
+  // Guarda la preferencia en localStorage
   localStorage.setItem(`audio_${key}`, isOn ? '1' : '0');
 }
 
-// ============================================================
-//  toggleAudio — invierte el estado y actualiza la UI
-// ============================================================
+// Invierte el estado de 'sfx' o 'music'
 function toggleAudio(key) {
   audioState[key] = !audioState[key];
   applyToggle(key);
 }
 
-document.getElementById('sfxBtn').addEventListener('click',  () => toggleAudio('sfx'));
-document.getElementById('musicBtn').addEventListener('click', () => toggleAudio('music'));
+// Restaura las preferencias guardadas al cargar la página
+Object.keys(audioState).forEach(key => {
+  if (localStorage.getItem(`audio_${key}`) === '0') audioState[key] = false;
+  applyToggle(key);
+});
 
 // ============================================================
-//  Exportar para otros archivos (dns.js, etc.)
+//  4. EVENTOS
+// ============================================================
+
+// Menú
+menuBtn.addEventListener('click', openMenu);
+closeMenu.addEventListener('click', closeMenuFn);
+overlay.addEventListener('click', closeMenuFn);   // cerrar al tocar fuera
+
+// Interruptores de audio
+document.getElementById('sfxBtn').addEventListener('click', () => toggleAudio('sfx'));
+document.getElementById('musicBtn').addEventListener('click', () => toggleAudio('music'));
+
+
+// ============================================================
+//  5. FUNCIONES GLOBALES (para dns.js, audio.js, etc.)
 //  Uso: if (window.isSfxOn()) new Audio('sounds/gol.wav').play();
 // ============================================================
 window.isSfxOn   = () => audioState.sfx;

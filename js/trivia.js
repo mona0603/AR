@@ -1,7 +1,13 @@
-// ─── Sonidos ──────────────────────────────────────────────────────────────────
-const sfxPerfect  = new Audio('resources/sfx/2.wav');   // nivel perfecto
+/* =====================================================================
+   1. SONIDOS
+   ========================================================================== */
+const sfxPerfect  = new Audio('resources/sfx/2.wav');  // nivel perfecto
 const sfxComplete = new Audio('resources/sfx/5.wav');  // nivel completado con fallos
 
+/* =====================================================================
+   2. PREGUNTAS
+   answer = posición de la opción correcta (empieza en 0)
+   ========================================================================== */
 const questions = [
   // Level 1 — Basics (1-5)
   { question: "Players per team on the field?", options: ["9", "10", "11", "12"], answer: 2 },
@@ -15,7 +21,7 @@ const questions = [
   { question: "How often is the World Cup held?", options: ["2 years", "3 years", "4 years", "5 years"], answer: 2 },
   { question: "2014 World Cup host?", options: ["South Africa", "Brazil", "Russia", "Qatar"], answer: 1 },
   { question: "Top league in England?", options: ["La Liga", "Serie A", "Bundesliga", "Premier League"], answer: 3 },
-  { question: "Teams in the World Cup finals?", options: ["16", "24", "32", "48"], answer: 2 },
+  { question: "Teams in the World Cup finals?", options: ["16", "24", "32", "48"], answer: 3 },
 
   // Level 3 — Players & Records (11-15)
   { question: "Most Ballon d'Or awards?", options: ["C. Ronaldo", "Messi", "R. Nazário", "Zidane"], answer: 1 },
@@ -32,23 +38,23 @@ const questions = [
   { question: "What is a 4-4-2?", options: ["4 def, 4 mid, 2 fwd", "4 fwd, 4 def, 2 mid", "4 mid, 4 fwd, 2 def", "None"], answer: 0 },
 ];
 
-const TOTAL_QUESTIONS    = questions.length;   // 20
+const TOTAL_QUESTIONS     = questions.length;                        // 20
 const QUESTIONS_PER_LEVEL = 5;
-const TOTAL_LEVELS        = TOTAL_QUESTIONS / QUESTIONS_PER_LEVEL; // 4
+const TOTAL_LEVELS        = TOTAL_QUESTIONS / QUESTIONS_PER_LEVEL;   // 4
 
-// ─── State ────────────────────────────────────────────────────────────────────
-// levelData[i] = { completed: bool, score: number }  (index 0 = level 1)
-let levelData       = loadLevelData();
-let activeLevel     = 0;   // 0-indexed, which level is currently being played
-let currentQuestion = 0;   // index within the full questions array
-let score           = 0;   // score for the active level session
-let answered        = 0;   // questions answered within the active level session
+/* =====================================================================
+   3. ESTADO Y GUARDADO
+   ========================================================================== */
+// Un elemento por nivel: { completed, score }. El índice 0 es el nivel 1
+let levelData   = loadLevelData();
+let activeLevel = 0;   // nivel que se está jugando
+let score       = 0;   // aciertos en el intento actual
+let answered    = 0;   // preguntas respondidas en el intento actual
 
-// ─── Persistence helpers ──────────────────────────────────────────────────────
+// Recupera el avance guardado, o crea los niveles sin completar
 function loadLevelData() {
   const saved = localStorage.getItem('levelData');
   if (saved) return JSON.parse(saved);
-  // Default: all levels incomplete, 0 score
   return Array.from({ length: TOTAL_LEVELS }, () => ({ completed: false, score: 0 }));
 }
 
@@ -56,111 +62,125 @@ function saveLevelData() {
   localStorage.setItem('levelData', JSON.stringify(levelData));
 }
 
-// ─── Update: level buttons ────────────────────────────────────────────────────────
+/* =====================================================================
+   4. INTERFAZ
+   ========================================================================== */
+// El botón de reinicio solo se activa en niveles terminados con fallos
 function updateRewindBtn() {
   const rewindBtn = document.querySelector('.c-rewind');
   if (!rewindBtn) return;
 
-  const canRewind = levelData[activeLevel].completed &&
-                    levelData[activeLevel].score < QUESTIONS_PER_LEVEL;
+  const { completed, score: levelScore } = levelData[activeLevel];
+  const canRewind = completed && levelScore < QUESTIONS_PER_LEVEL;
 
   rewindBtn.classList.toggle('unlocked', canRewind);
   rewindBtn.style.pointerEvents = canRewind ? 'auto' : 'none';
 }
 
-
-// ─── UI: level buttons ────────────────────────────────────────────────────────
+// Marca el nivel activo y los completados. Todos se pueden elegir
 function renderLevelButtons() {
-  const btns = document.querySelectorAll('.lvls-btn');
-  btns.forEach((btn, i) => {
-    // Remove old state classes
-    btn.classList.remove('lvl-active', 'lvl-completed', 'lvl-locked');
-
-    if (i === activeLevel) {
-      btn.classList.add('lvl-active');
-    } else if (levelData[i].completed) {
-      btn.classList.add('lvl-completed');
-    }
-    // All levels are always accessible (no locked state per requirements)
-
+  document.querySelectorAll('.lvls-btn').forEach((btn, i) => {
+    const isActive = i === activeLevel;
+    btn.classList.toggle('lvl-active', isActive);
+    btn.classList.toggle('lvl-completed', !isActive && levelData[i].completed);
     btn.onclick = () => switchLevel(i);
   });
 }
 
-// ─── Switch to a level ────────────────────────────────────────────────────────
-function switchLevel(levelIndex) {
-  if (levelIndex === activeLevel) return;
-  activeLevel     = levelIndex;
-  currentQuestion = activeLevel * QUESTIONS_PER_LEVEL;
-  score           = 0;
-  answered        = 0;
-  renderLevelButtons();
-  updateRewindBtn();
-  loadQuestion();
-}
-
-// ─── Rewind: reset the active level ──────────────────────────────────────────
-function rewindLevel() {
-  // Only allow rewind if the level has been completed
-  if (!levelData[activeLevel].completed) return;
-
-  levelData[activeLevel] = { completed: false, score: 0 };
-  saveLevelData();
-
-  currentQuestion = activeLevel * QUESTIONS_PER_LEVEL;
-  score           = 0;
-  answered        = 0;
-
-  renderLevelButtons();
-  updateRewindBtn();
-  loadQuestion();
-}
-
-// ─── Progress bar ─────────────────────────────────────────────────────────────
-function updateProgressUI() {
-  const pct = Math.round((answered / QUESTIONS_PER_LEVEL) * 100);
-
+// Ajusta el ancho de la barra y el texto del porcentaje
+function setProgress(pct) {
   const bar = document.querySelector('.cwp-bar');
   if (bar) bar.style.width = pct + '%';
 
   const percentSpan = document.getElementById('percent');
   if (percentSpan) {
-    percentSpan.textContent   = pct + '%';
+    percentSpan.textContent      = pct + '%';
     percentSpan.style.visibility = pct > 0 ? 'visible' : 'hidden';
   }
+}
 
+// Muestra el número del nivel activo
+function updateLevelCounter() {
   const levelsSpan = document.querySelector('.levels span');
   if (levelsSpan) levelsSpan.textContent = `${activeLevel + 1}/${TOTAL_LEVELS}`;
 }
 
-// ─── Load question ────────────────────────────────────────────────────────────
+// Progreso del intento actual y número de nivel
+function updateProgressUI() {
+  setProgress(Math.round((answered / QUESTIONS_PER_LEVEL) * 100));
+  updateLevelCounter();
+}
+
+// Resumen de un nivel terminado
+function showLevelResult() {
+  const { score: levelScore } = levelData[activeLevel];
+
+  document.getElementById('question').innerHTML =
+    `<span>Level ${activeLevel + 1} complete! Score: ${levelScore}/${QUESTIONS_PER_LEVEL}</span>`;
+  document.getElementById('options').innerHTML = '';
+  document.getElementById('result').textContent = levelScore === QUESTIONS_PER_LEVEL
+    ? 'Perfect score!'
+    : 'You can rewind and try again with the ↺ button.';
+  document.getElementById('level-up').textContent = '';
+
+  setProgress(100);
+  updateLevelCounter();
+}
+
+/* =====================================================================
+   5. LÓGICA DEL JUEGO
+   ========================================================================== */
+// Reinicia el intento y muestra el nivel activo
+function startLevel() {
+  score    = 0;
+  answered = 0;
+  renderLevelButtons();
+  updateRewindBtn();
+  loadQuestion();
+}
+
+function switchLevel(levelIndex) {
+  if (levelIndex === activeLevel) return;
+  activeLevel = levelIndex;
+  startLevel();
+}
+
+// Borra el resultado del nivel activo (solo si ya estaba completado)
+function rewindLevel() {
+  if (!levelData[activeLevel].completed) return;
+
+  levelData[activeLevel] = { completed: false, score: 0 };
+  saveLevelData();
+  startLevel();
+}
+
+// Muestra la siguiente pregunta, o el resultado si el nivel terminó
 function loadQuestion() {
-  // If this level is already completed, show its result
   if (levelData[activeLevel].completed) {
     showLevelResult();
     return;
   }
-
-  const questionIndex = activeLevel * QUESTIONS_PER_LEVEL + answered;
-
   if (answered >= QUESTIONS_PER_LEVEL) {
     finishLevel();
     return;
   }
 
-  document.getElementById('question').innerHTML =
-    `<span>${questions[questionIndex].question}</span>`;
-  document.getElementById('options').innerHTML = '';
-  document.getElementById('result').textContent  = '';
-  document.getElementById('level-up').textContent = '';
+  const questionIndex = activeLevel * QUESTIONS_PER_LEVEL + answered;
+  const { question, options } = questions[questionIndex];
+  const optionsBox = document.getElementById('options');
 
-  questions[questionIndex].options.forEach((option, index) => {
+  document.getElementById('question').innerHTML   = `<span>${question}</span>`;
+  document.getElementById('result').textContent   = '';
+  document.getElementById('level-up').textContent = '';
+  optionsBox.innerHTML = '';
+
+  options.forEach((option, index) => {
     const button = document.createElement('button');
     button.setAttribute('data-sfx', '');
-    button.className  = 'option';
-    button.innerHTML  = `${option}<i class="fa-solid fa-angle-right"></i>`;
-    button.onclick    = () => checkAnswer(index, questionIndex);
-    document.getElementById('options').appendChild(button);
+    button.className = 'option';
+    button.innerHTML = `${option}<i class="fa-solid fa-angle-right"></i>`;
+    button.onclick   = () => checkAnswer(index, questionIndex);
+    optionsBox.appendChild(button);
   });
 
   updateProgressUI();
@@ -168,47 +188,37 @@ function loadQuestion() {
   updateRewindBtn();
 }
 
-// ─── Check answer ─────────────────────────────────────────────────────────────
+// Marca la respuesta y avanza después de 2 segundos
 function checkAnswer(selected, questionIndex) {
   const correctIndex = questions[questionIndex].answer;
-  const buttons      = document.querySelectorAll('.option');
+  if (selected === correctIndex) score++;
 
-  buttons.forEach(btn => { btn.onclick = null; btn.style.cursor = 'default'; });
+  document.querySelectorAll('.option').forEach((btn, i) => {
+    btn.onclick      = null;   // evita responder dos veces
+    btn.style.cursor = 'default';
 
-  if (selected === correctIndex) {
-    score++;
-    buttons.forEach((btn, i) => {
-      btn.classList.add(i === correctIndex ? 'correct' : 'dimmed');
-    });
-  } else {
-    buttons.forEach((btn, i) => {
-      if      (i === selected)     btn.classList.add('wrong');
-      else if (i === correctIndex) btn.classList.add('correct');
-      else                         btn.classList.add('dimmed');
-    });
-  }
+    if      (i === correctIndex) btn.classList.add('correct');
+    else if (i === selected)     btn.classList.add('wrong');
+    else                         btn.classList.add('dimmed');
+  });
 
   answered++;
   updateProgressUI();
-
   setTimeout(loadQuestion, 2000);
 }
 
-// ─── Finish a level ───────────────────────────────────────────────────────────
+// Guarda el resultado, reproduce el sonido y muestra el resumen
 function finishLevel() {
   levelData[activeLevel] = { completed: true, score };
   saveLevelData();
 
-  // ── Solo cuenta niveles con score perfecto ──
-  const levelsPerfect = levelData.filter(l => l.score === QUESTIONS_PER_LEVEL).length;
-  localStorage.setItem('triviaAnswered', levelsPerfect * 5);
+  // Solo cuentan los niveles con puntuación perfecta
+  const perfectLevels = levelData.filter(l => l.score === QUESTIONS_PER_LEVEL).length;
+  localStorage.setItem('triviaAnswered', perfectLevels * QUESTIONS_PER_LEVEL);
 
   if (window.isSfxOn?.() !== false) {
-    if (score === QUESTIONS_PER_LEVEL) {
-      sfxPerfect.play();
-    } else {
-      sfxComplete.play();
-    }
+    const sfx = score === QUESTIONS_PER_LEVEL ? sfxPerfect : sfxComplete;
+    sfx.play()?.catch(() => {});   // el navegador puede bloquear el audio
   }
 
   renderLevelButtons();
@@ -216,33 +226,13 @@ function finishLevel() {
   showLevelResult();
 }
 
-function showLevelResult() {
-  const saved = levelData[activeLevel];
-  document.getElementById('question').innerHTML =
-    `<span>Level ${activeLevel + 1} complete! Score: ${saved.score}/${QUESTIONS_PER_LEVEL}</span>`;
-  document.getElementById('options').innerHTML   = '';
-  document.getElementById('result').textContent  = saved.score === QUESTIONS_PER_LEVEL
-    ? 'Perfect score!'
-    : `You can rewind and try again with the ↺ button.`;
-  document.getElementById('level-up').textContent = '';
-
-  // Fill bar to 100%
-  const bar = document.querySelector('.cwp-bar');
-  if (bar) bar.style.width = '100%';
-  const percentSpan = document.getElementById('percent');
-  if (percentSpan) {
-    percentSpan.textContent      = '100%';
-    percentSpan.style.visibility = 'visible';
-  }
-}
-
-// ─── Rewind button wiring ─────────────────────────────────────────────────────
+/* =====================================================================
+   6. INICIALIZACIÓN
+   ========================================================================== */
 document.addEventListener('DOMContentLoaded', () => {
-  const rewindBtn = document.querySelector('.c-rewind');
-  if (rewindBtn) rewindBtn.addEventListener('click', rewindLevel);
+  document.querySelector('.c-rewind')?.addEventListener('click', rewindLevel);
 
   renderLevelButtons();
   updateRewindBtn();
-  loadQuestion();
-  updateProgressUI();
+  loadQuestion();   // ya actualiza la barra y el contador
 });

@@ -1,5 +1,21 @@
-@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Grandstander:ital,wght@0,100..900;1,100..900&family=Pangolin&display=swap');
+/* =============================================
+   1. FUENTE Y BASE
+   ============================================= */
+@import url('https://fonts.googleapis.com/css2?family=Grandstander:ital,wght@0,100..900;1,100..900&display=swap');
 
+:root {
+    --verde-fondo: #8bd636;
+    --verde-suave: #9ecd85;
+    --verde-oscuro: #126d25;
+    --naranja: #db7c0e;
+    --rojo-suave: #ec7a7a;
+    --azul-activo: #3696d6;
+    --sombra: 0 5px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* =============================================
+   2. BASE Y FONDO ANIMADO
+   ============================================= */
 * {
     margin: 0;
     padding: 0;
@@ -8,7 +24,7 @@
 
 body {
     font-family: "Grandstander", cursive;
-    background: linear-gradient(360deg, #8bd636, #9fd184);
+    background: linear-gradient(360deg, var(--verde-fondo), #9fd184);
     position: relative;
     height: 100dvh;
     display: flex;
@@ -31,7 +47,9 @@ body::before {
     animation: gradient 10s linear infinite;
 }
 
-/* ── Main container ─────────────────────────────────────── */
+/* =============================================
+   3. CONTENEDOR, ENCABEZADO Y BOTÓN DE OPCIONES
+   ============================================= */
 .menu-container {
     text-align: center;
     height: 100%;
@@ -42,33 +60,35 @@ body::before {
     justify-content: space-between;
 }
 
-/* ── Header / footer bars ───────────────────────────────── */
 .mc-up {
     color: white;
 }
 
+/* Título superior */
+.mc-up h1 {
+    font-size: 50px;
+    font-weight: 900;
+    background-color: white;
+    border-radius: 0 0 70px 70px;
+    color: var(--verde-suave);
+}
+
+/* Barra inferior (abre el menú de opciones) */
 .mc-up.dos {
     background-color: white;
-    color: #9ecd85;
-    border-radius: 70px 70px 0px 0px;
+    color: var(--verde-suave);
+    border-radius: 70px 70px 0 0;
     font-size: 30px;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding: 10px 0;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
 }
 
-.mc-up h1 {
-    font-size: 50px;
-    font-weight: 900;
-    background-color: rgba(255, 255, 255);
-    border-radius: 0px 0px 70px 70px;
-    color: #9ecd85;
-}
-
-/* ── Button group ───────────────────────────────────────── */
+/* =============================================
+   4. TARJETAS DE EXPERIENCIA (World Map, Stars y Tap & Shoot)
+   ============================================= */
 .button-group {
     display: flex;
     flex-direction: column;
@@ -77,11 +97,12 @@ body::before {
 
 .subtitle {
     font-size: medium;
-    margin-bottom: 25px;
     font-weight: bold;
     color: white;
+    margin-bottom: 25px;
 }
 
+/* Fila de World Map y Stars */
 .bg-group {
     height: 150px;
     width: 100%;
@@ -89,6 +110,7 @@ body::before {
     gap: 20px;
 }
 
+/* Estructura común de las tres tarjetas */
 .btn-index,
 .btn-stars,
 .btn-dns {
@@ -102,58 +124,32 @@ body::before {
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--sombra);
 }
 
-/* ── Card images ────────────────────────────────────────── */
+/* Recuadro de imagen */
+.bgg-image,
+.bgg-image-stars,
+.bgg-image-dns {
+    position: relative;
+    width: 100%;
+    border-radius: 10px 10px 60px 10px;
+}
+
 .bgg-image,
 .bgg-image-stars {
-    width: 100%;
-    background: linear-gradient(135deg, #84cc68 0%, #126d25 100%);
-    border-radius: 10px 10px 60px 10px;
     flex: 1;
-    position: relative;
-}
-
-.bgg-image img,
-.bgg-image-stars img {
-    position: absolute;
-    width: 120px;
-    aspect-ratio: 1/1;
-    object-fit: contain;
-    bottom: 10%;
-    left: 50%;
-    transform: translateX(-50%);
-}
-
-.bgg-p,
-.bgg-p-stars p {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 22px;
-    font-weight: 900;
-    color: #126d25;
-    width: 100%;
-}
-
-/* ── DNS card ───────────────────────────────────────────── */
-.bgg-p-dns {
-    font-size: 22px;
-    font-weight: 900;
-    display: inline-flex;
-    gap: 80px;
-    color: #db7c0e;
+    background: linear-gradient(135deg, #84cc68 0%, var(--verde-oscuro) 100%);
 }
 
 .bgg-image-dns {
     height: 100px;
-    width: 100%;
-    background: linear-gradient(135deg, #ffda74 0%, #db7c0e 100%);
-    border-radius: 10px 10px 60px 10px;
-    position: relative;
+    background: linear-gradient(135deg, #ffda74 0%, var(--naranja) 100%);
 }
 
+/* Imagen centrada dentro del recuadro */
+.bgg-image img,
+.bgg-image-stars img,
 .bgg-image-dns img {
     position: absolute;
     width: 120px;
@@ -164,48 +160,61 @@ body::before {
     transform: translateX(-50%);
 }
 
-/* ── Play buttons ───────────────────────────────────────── */
+/* Texto de World Map y Stars */
+.bgg-p,
+.bgg-p-stars p {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--verde-oscuro);
+}
+
+/* Texto de Tap & Shoot */
+.bgg-p-dns {
+    display: inline-flex;
+    gap: 80px;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--naranja);
+}
+
+/* =============================================
+   5. BOTONES DE PLAY
+   ============================================= */
+/* Círculo blanco exterior */
 .bgg-play {
-    background-color: white;
-    border-radius: 100%;
-    width: 70px;
-    aspect-ratio: 1/1;
     position: absolute;
     z-index: 1;
+    width: 70px;
+    aspect-ratio: 1/1;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 10px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+    background-color: white;
+    border-radius: 100%;
+    box-shadow: var(--sombra);
 }
 
-.bgg-play.uno {
-    right: 0%;
-    top: 0%;
-    transform: translate(20%, -50%);
-}
-
+/* Posición: esquina superior derecha (World Map y Stars) */
+.bgg-play.uno,
 .bgg-play.dos {
-    right: 0%;
-    top: 0%;
+    right: 0;
+    top: 0;
     transform: translate(20%, -50%);
 }
 
+/* Posición: centro (Tap & Shoot) */
 .bgg-play.tres {
     left: 50%;
     top: 50%;
     transform: translate(-50%, 50%);
 }
 
-.bgg-play img {
-    width: 100%;
-    aspect-ratio: 1/1;
-    padding: 10px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
+/* Círculo interior de color */
 .bggp {
     background: linear-gradient(135deg, #92d677 0%, #318b30 100%);
     border-radius: 100%;
@@ -215,14 +224,23 @@ body::before {
     background: linear-gradient(135deg, #fff674 0%, #e68414 100%);
 }
 
-/* ── Overlay ────────────────────────────────────────────── */
+/* Icono de play */
+.bgg-play img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    padding: 10px;
+}
+
+/* =============================================
+   6. OVERLAY (para el menú de opciones)
+   ============================================= */
 .overlay {
     position: fixed;
     inset: 0;
+    z-index: 9;
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
-    z-index: 9;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.4s ease;
@@ -233,59 +251,59 @@ body::before {
     pointer-events: all;
 }
 
-/* ── Menú expandible ────────────────────────────────────── */
+/* =============================================
+   7. MENÚ DE OPCIONES (panel inferior)
+   ============================================= */
+/* Panel oculto debajo de la pantalla */
 .menu-expand {
     position: fixed;
     bottom: 0;
     left: 50%;
+    z-index: 10;
     width: 90%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 10px 0;
     background: white;
     border-radius: 70px 70px 0 0;
     transform: translate(-50%, 100%);
     transition: transform 0.4s ease;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 10px 10px 0px 10px;
 }
 
 .menu-expand.active {
     transform: translate(-50%, 0);
 }
 
-/* Header verde del menú */
+/* Encabezado verde */
 .menu-t {
-    display: block;
-    font-weight: 900;
-    background: linear-gradient(180deg, #8bd636, #7cc057);
-    border-radius: 70px 70px 0 0;
     width: 100%;
-    padding: 20px 0px 10px 0px;
+    padding: 20px 0 10px;
+    margin-bottom: 10px;
+    background: linear-gradient(180deg, var(--verde-fondo), #7cc057);
+    border-radius: 70px 70px 0 0;
     font-size: 42px;
+    font-weight: 900;
     color: white;
     text-align: center;
-
-    margin-bottom: 10px;
 }
 
-/* Botón cerrar (X rojo) — aparece solo cuando el menú está activo */
+/* Botón cerrar: visible solo con el menú abierto */
 #closeMenu {
     position: absolute;
     top: 0;
     right: 0;
     transform: translate(10%, -10%);
-    background: white;
-    border-radius: 100%;
     width: 50px;
     aspect-ratio: 1/1;
-    border: none;
-    cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 7px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+    background: white;
+    border-radius: 100%;
+    box-shadow: var(--sombra);
+    cursor: pointer;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
@@ -296,30 +314,31 @@ body::before {
     pointer-events: all;
 }
 
+/* Círculo rojo con la X */
 #closeMenu p {
     width: 100%;
     aspect-ratio: 1/1;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(#ec7a7a, #e01c1c);
+    background: linear-gradient(var(--rojo-suave), #e01c1c);
     border-radius: 100%;
     font-weight: bold;
     color: white;
 }
 
-/* ── Contenido del menú ─────────────────────────────────── */
 .menu-content {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    /* padding: 20px 10px; */
-    /* background-color: red; */
 }
 
-/* Fila de switches */
+/* =============================================
+   8. INERRUPTORES DE AUDIO
+   ============================================= */
+/* Fila que los contiene */
 .mc-sfx-music {
     display: flex;
     justify-content: space-evenly;
@@ -327,98 +346,84 @@ body::before {
     width: 100%;
     padding: 10px 15px;
     border: 2px dashed rgba(128, 128, 128, 0.3);
-
     border-radius: 15px;
-
-    background: repeating-linear-gradient( 
-        45deg, rgba(128, 128, 128, 0.1), rgba(128, 128, 128, 0.1) 5px, #ffffff 5px, 
+    background: repeating-linear-gradient(
+        45deg,
+        rgba(128, 128, 128, 0.1),
+        rgba(128, 128, 128, 0.1) 5px,
+        #ffffff 5px,
         #ffffff 25px);
 }
 
-/* ── Switch (pill) ──────────────────────────────────────────
-   Estado OFF: fondo rosa/rojo, thumb a la izquierda
-   Estado ON:  fondo verde,     thumb a la derecha
-────────────────────────────────────────────────────────── */
+/* Pista: OFF rosa, ON azul */
 .mc-switch-sfx,
 .mc-switch-music {
     position: relative;
+    flex-shrink: 0;
     width: 110px;
     height: 50px;
     border-radius: 999px;
-    background-color: #ec7a7a;
-    /* border-top: 4px solid rgba(0, 0, 0, 0.3); */
-    box-shadow: inset 0 5px 2px rgba(0,0,0,0.2), 0 5px 2px rgba(0,0,0,0.4);
+    background-color: var(--rojo-suave);
+    box-shadow: inset 0 5px 2px rgba(0, 0, 0, 0.2), 0 5px 2px rgba(0, 0, 0, 0.4);
     cursor: pointer;
-    flex-shrink: 0;
     transition: background-color 0.3s ease;
 }
 
-/* ON → verde */
 .mc-switch-sfx.on,
 .mc-switch-music.on {
-    background-color: #3696d6;
+    background-color: var(--azul-activo);
 }
 
-/* ── Thumb (círculo amarillo que se desliza) ────────────────
-   OFF: left: 5px  → pegado a la izquierda
-   ON:  left: calc(100% - 41px) → pegado a la derecha
-────────────────────────────────────────────────────────── */
+/* Thumb: OFF a la izquierda, ON a la derecha */
 .toggle-thumb {
-    width: 50px;
-    aspect-ratio: 1/1;
-    border-radius: 50%;
-    background-color: white;
-    padding: 7px;
-    box-shadow: 0 3px 0px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(0,0,0,0.1);
     position: absolute;
-    left: 0px;                          /* posición OFF */
+    left: 0;
     top: 50%;
     transform: translateY(-50%);
-    transition: left 0.3s ease;        /* animación de deslizamiento */
+    z-index: 2;
+    width: 50px;
+    aspect-ratio: 1/1;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 2;
+    padding: 7px;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3), inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+    transition: left 0.3s ease;
 }
 
-/* Mueve el thumb a la derecha cuando está ON */
 .mc-switch-sfx.on .toggle-thumb,
 .mc-switch-music.on .toggle-thumb {
     left: calc(100% - 50px);
 }
 
-/* Ícono dentro del thumb */
+/* Icono dentro del thumb */
 .toggle-thumb .material-icons {
-    font-size: 18px;
-    color: #c9952a;
-    background: linear-gradient(160deg, #fff6d0, #f5d97a);
     width: 100%;
     aspect-ratio: 1/1;
-
     display: flex;
     justify-content: center;
     align-items: center;
+    background: linear-gradient(160deg, #fff6d0, #f5d97a);
     border-radius: 100%;
-
+    font-size: 18px;
+    color: #c9952a;
 }
 
-/* ── Ícono de fondo en el track ─────────────────────────────
-   OFF: ícono visible a la derecha del track
-   ON:  ícono visible a la izquierda del track
-────────────────────────────────────────────────────────── */
+/* Icono de la pista: OFF a la derecha, ON a la izquierda */
 .switch-icon-track {
     position: absolute;
-    right: 10px;                        /* OFF → derecha */
+    right: 10px;
     top: 50%;
     transform: translateY(-50%);
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1;
     pointer-events: none;
 }
 
-/* Cuando está ON el ícono del track se mueve a la izquierda */
 .mc-switch-sfx.on .switch-icon-track,
 .mc-switch-music.on .switch-icon-track {
     right: auto;
@@ -430,44 +435,24 @@ body::before {
     color: rgba(255, 255, 255, 0.85);
 }
 
-/* ── Créditos (oculto por defecto, no se usa en el HTML actual) ── */
-.mc-credits-info {
-    display: none;
-    background-color: white;
-    border-radius: 15px;
-    padding: 10px 20px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-    width: 80%;
-    text-align: center;
-    color: #126d25;
-    font-weight: 400;
-    font-size: 12px;
-}
-
-.mc-credits-info.active {
-    display: block;
-}
-
-.additional-info{
+/* =============================================
+   9. CREDITOS
+   ============================================= */
+.additional-info {
     width: 100%;
     text-align: center;
     color: grey;
 }
 
-/* ── Animación del patrón de fondo ─────────────────────── */
+/* =============================================
+   10. ANIMACIONES
+   ============================================= */
+/* Desplaza el patrón de fondo en diagonal */
 @keyframes gradient {
     from {
-        background-position:
-            -50px 0,
-            -50px 0,
-            0px 0,
-            0px 0;
+        background-position: -50px 0, -50px 0, 0 0, 0 0;
     }
     to {
-        background-position:
-            50px 100px,
-            50px 100px,
-            100px 100px,
-            100px 100px;
+        background-position: 50px 100px, 50px 100px, 100px 100px, 100px 100px;
     }
 }

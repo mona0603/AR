@@ -1,8 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Grandstander:ital,wght@0,100..900;1,100..900&family=Pangolin&display=swap');
 
-/* =============================================
-   RESET
-   ============================================= */
+:root {
+  --verde: linear-gradient(180deg, #8bd636, #7cc057);
+  --azul: linear-gradient(180deg, #3696d6, #5c6fdb);
+  --sombra: 0 5px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* =====================================================================
+   1. BASE Y PARTÍCULAS
+   ========================================================================== */
 body {
   margin: 0;
   overflow: hidden;

@@ -1,5 +1,5 @@
 // ============================================================
-//  TOUCH-ROTATE
+//  1. TOUCH-ROTATE
 // ============================================================
 AFRAME.registerComponent('touch-rotate', {
   init() {
@@ -46,7 +46,7 @@ AFRAME.registerComponent('touch-rotate', {
 });
 
 // ============================================================
-//  OVERLAY MENSAJE
+//  2. OVERLAY MENSAJE
 // ============================================================
 function mostrarMensaje(texto) {
   document.getElementById('mensaje-texto').textContent = texto;
@@ -58,7 +58,7 @@ function cerrarMensaje() {
 }
 
 // ============================================================
-//  ANIMACIONES
+//  3. ANIMACIONES
 // ============================================================
 function listarAnimaciones() {
   const modelo        = document.getElementById('player-padre');
@@ -123,110 +123,110 @@ function obtenerDuracionAnimacion(nombre) {
 }
 
 // ============================================================
-//  DATOS DE PLAYERS
+//  4. DATOS DE PLAYERS
 //  El campo "target" debe coincidir con el targetIndex del .mind
 // ============================================================
 const players = [
   {
     nombre: 'Santiago Gimenez',
     descripcion: 'Mexico national team striker and AC Milan forward, recognized for his lethal finishing, positioning, and consistent goal-scoring performances in European football.',
-    textura: './models/textures/mexico.png',
+    textura: 'resources/models/textures/mexico.png',
     lvl: 43, lvlMax: 100, fuerza: 900, total: 925,
-    pais: './resources/UI/paises/mexico.png',
+    pais: 'resources/UI/paises/mexico.png',
     target: 6
   },
   {
     nombre: 'Percy Tau',
     descripcion: 'South Africa attacking forward known for his creativity, agility, and decisive impact in CAF competitions and international matches.',
-    textura: './models/textures/sudafrica.png',
+    textura: 'resources/models/textures/sudafrica.png',
     lvl: 35, lvlMax: 100, fuerza: 840, total: 865,
-    pais: './resources/UI/paises/sudafrica.png',
+    pais: 'resources/UI/paises/sudafrica.png',
     target: 9
   },
   {
     nombre: 'Son Heung-min',
     descripcion: 'South Korea captain and world-class Premier League forward, known for elite finishing, explosive pace, and leadership at the highest level.',
-    textura: './models/textures/coreadelsur.png',
+    textura: 'resources/models/textures/coreadelsur.png',
     lvl: 48, lvlMax: 100, fuerza: 950, total: 975,
-    pais: './resources/UI/paises/coreadelsur.png',
+    pais: 'resources/UI/paises/coreadelsur.png',
     target: 5
   },
   {
     nombre: 'Patrik Schick',
     descripcion: 'Czech Republic striker recognized for his aerial dominance, powerful shooting, and consistent scoring ability in top European competitions.',
-    textura: './models/textures/republicacheca.png',
+    textura: 'resources/models/textures/republicacheca.png',
     lvl: 39, lvlMax: 100, fuerza: 895, total: 910,
-    pais: './resources/UI/paises/republicacheca.png',
+    pais: 'resources/UI/paises/republicacheca.png',
     target: 4
   },
   {
     nombre: 'Alphonso Davies',
     descripcion: 'Canada captain and Bayern Munich superstar, famous for his incredible speed, attacking runs, and defensive versatility.',
-    textura: './models/textures/canada.png',
+    textura: 'resources/models/textures/canada.png',
     lvl: 47, lvlMax: 100, fuerza: 940, total: 965,
-    pais: './resources/UI/paises/canada.png',
+    pais: 'resources/UI/paises/canada.png',
     target: 3
   },
   {
     nombre: 'Edin Dzeko',
     descripcion: 'Bosnia veteran striker with elite experience in European football, known for leadership, finishing, and physical presence in attack.',
-    textura: './models/textures/bozniayherzegovina.png',
+    textura: 'resources/models/textures/bozniayherzegovina.png',
     lvl: 37, lvlMax: 100, fuerza: 870, total: 885,
-    pais: './resources/UI/paises/bozniayherzegovina.png',
+    pais: 'resources/UI/paises/bozniayherzegovina.png',
     target: 2
   },
   {
     nombre: 'Akram Afif',
     descripcion: 'Qatar attacking star and Asian Cup standout, highly creative with exceptional dribbling, vision, and offensive playmaking.',
-    textura: './models/textures/catar.png',
+    textura: 'resources/models/textures/catar.png',
     lvl: 41, lvlMax: 100, fuerza: 890, total: 910,
-    pais: './resources/UI/paises/catar.png',
+    pais: 'resources/UI/paises/catar.png',
     target: 8
   },
   {
     nombre: 'Granit Xhaka',
     descripcion: 'Switzerland captain and elite midfielder, known for leadership, tactical intelligence, long passing, and control of the game tempo.',
-    textura: './models/textures/suiza.png',
+    textura: 'resources/models/textures/suiza.png',
     lvl: 44, lvlMax: 100, fuerza: 915, total: 930,
-    pais: './resources/UI/paises/suiza.png',
+    pais: 'resources/UI/paises/suiza.png',
     target: 10
   },
   {
     nombre: 'Christian Pulisic',
     descripcion: 'USA captain and AC Milan star, considered the most influential American player of his generation with elite dribbling and attacking creativity.',
-    textura: './models/textures/usa.png',
+    textura: 'resources/models/textures/usa.png',
     lvl: 45, lvlMax: 100, fuerza: 925, total: 945,
-    pais: './resources/UI/paises/eeuu.png',
+    pais: 'resources/UI/paises/eeuu.png',
     target: 12
   },
   {
     nombre: 'Miguel Almiron',
     descripcion: 'Paraguay attacking midfielder known for his speed, energy, and ability to create danger through counterattacks and long-range runs.',
-    textura: './models/textures/paraguay.png',
+    textura: 'resources/models/textures/paraguay.png',
     lvl: 40, lvlMax: 100, fuerza: 885, total: 900,
-    pais: './resources/UI/paises/paraguay.png',
+    pais: 'resources/UI/paises/paraguay.png',
     target: 7
   },
   {
     nombre: 'Mathew Ryan',
     descripcion: 'Australia national team captain and experienced goalkeeper, recognized for his reflexes, leadership, and consistency in international tournaments.',
-    textura: './models/textures/australia.png',
+    textura: 'resources/models/textures/australia.png',
     lvl: 38, lvlMax: 100, fuerza: 875, total: 890,
-    pais: './resources/UI/paises/australia.png',
+    pais: 'resources/UI/paises/australia.png',
     target: 1
   },
   {
     nombre: 'Hakan Calhanoglu',
     descripcion: 'Turkey captain and Inter Milan midfielder, recognized for his world-class passing, leadership, long-range shooting, and control in midfield.',
-    textura: './models/textures/turkey.png',
+    textura: 'resources/models/textures/turkey.png',
     lvl: 45, lvlMax: 100, fuerza: 925, total: 945,
-    pais: './resources/UI/paises/turquia.png',
+    pais: 'resources/UI/paises/turquia.png',
     target: 11
   },
 ];
 
 // ============================================================
-//  EXTRA CARDS DATA
+//  5. EXTRA CARDS DATA
 // ============================================================
 
 const playerExtraCards = [
@@ -293,7 +293,7 @@ const playerExtraCards = [
 ];
 
 // ============================================================
-//  CARTAS POR JUGADOR
+//  6. CARTAS POR JUGADOR
 // ============================================================
 function actualizarCartas(index) {
   const p     = players[index];
@@ -313,7 +313,7 @@ function actualizarCartas(index) {
 }
 
 // ============================================================
-//  RENDER INFO
+//  7. RENDER INFO
 // ============================================================
 function renderPlayerInfo(index) {
   const p = players[index];
@@ -342,7 +342,7 @@ function aplicarPlayer(index) {
 }
 
 // ============================================================
-//  TEXTURAS
+//  8. TEXTURAS
 // ============================================================
 function cambiarTextura(urlTextura) {
   const modelo = document.getElementById('player-padre');
@@ -412,7 +412,7 @@ function restaurarTexturaOriginal() {
 }
 
 // ============================================================
-//  BLOQUEO DE BOTONES POR TRIVIA
+//  9. BLOQUEO DE BOTONES POR TRIVIA
 // ============================================================
 function actualizarBotones() {
   const answered       = parseInt(localStorage.getItem('triviaAnswered') || '0');
@@ -438,7 +438,7 @@ function actualizarBotones() {
 }
 
 // ============================================================
-//  INIT — lógica por target en vez de prev/next
+//  10. INIT — lógica por target en vez de prev/next
 // ============================================================
 let playerActual    = 0;
 let targetDetectado = false;

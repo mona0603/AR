@@ -1,76 +1,102 @@
 @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Grandstander:ital,wght@0,100..900;1,100..900&family=Pangolin&display=swap');
 
-/* =============================================
-   RESET
-   ============================================= */
+/* =====================================================================
+   1. BASE Y CANVAS DE PARTÍCULAS
+   ========================================================================== */
+:root {
+  --verde: linear-gradient(180deg, #8bd636, #7cc057);
+  --verde-oscuro: #126d25;
+  --sombra: 0 5px 2px rgba(0, 0, 0, 0.6);
+}
+
 body {
   margin: 0;
   overflow: hidden;
   font-family: "Grandstander", cursive;
 }
 
-/* =============================================
-   CANVAS PARTÍCULAS
-   ============================================= */
 #star-canvas {
   position: fixed;
   top: 0;
   left: 0;
-  pointer-events: none;
   z-index: 9990;
+  pointer-events: none;
 }
 
-/* =============================================
-   SALIR
-   ============================================= */
-#close{
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background-color: white;
-    border-radius: 100%;
-    font-size: 16px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-
-    width: 35px;
-
-    
-    aspect-ratio: 1/1;
-    padding: 5px;
-    z-index: 5;
-    text-decoration: none;
-}
-#close span{
-    background: linear-gradient(#ec7a7a, #e01c1c);
-    flex: 1;
-    aspect-ratio: 1/1;
-    border-radius: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: white;
+/* =====================================================================
+   2. BOTONES CIRCULARES (salir, anterior y siguiente)
+   ========================================================================== */
+#close,
+#prev-btn,
+#next-btn {
+  width: 35px;
+  aspect-ratio: 1/1;
+  padding: 5px;
+  z-index: 5;
+  background-color: white;
+  border-radius: 100%;
+  box-shadow: var(--sombra);
+  font-size: 16px;
 }
 
-/* =============================================
-   OVERLAY MENSAJE
-   ============================================= */
+#close span,
+#prev-btn span,
+#next-btn span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  aspect-ratio: 1/1;
+  border-radius: 100%;
+  color: white;
+}
+
+#close {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  text-decoration: none;
+}
+
+#close span {
+  background: linear-gradient(#ec7a7a, #e01c1c);
+}
+
+#prev-btn span,
+#next-btn span {
+  background: var(--verde);
+}
+
+/* Fila que contiene anterior y siguiente */
+.btn-prev-next {
+  position: fixed;
+  bottom: 35%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  width: 70%;
+}
+
+/* =====================================================================
+   3. MENSAJE EMERGENTE
+   ========================================================================== */
 #mensaje-overlay {
   display: none;
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: white;
-  padding: 20px 30px;
-  border-radius: 15px;
   z-index: 9999;
+  padding: 20px 30px;
+  background: white;
+  border-radius: 15px;
   text-align: center;
 }
 
 #mensaje-overlay p {
-  color: white;
-  /* font-size: 24px; */
   margin: 0 0 10px;
+  color: white;
 }
 
 #mensaje-overlay button {
@@ -79,397 +105,349 @@ body {
   border-radius: 6px;
   background: white;
   cursor: pointer;
-  /* font-size: 16px; */
 }
 
-/* =============================================
-   PANEL ANIMACIONES (derecha)
-   ============================================= */
-#animation-controls {
+/* =====================================================================
+   4. PANELES LATERALES (posición común)
+   ========================================================================== */
+#animation-controls,
+#texture-controls {
   position: fixed;
-  right: 8px;
   top: 10%;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  z-index: 10;
 }
+
+#animation-controls { right: 8px; }
+#texture-controls   { left: 8px; }
+
+/* =====================================================================
+   5. ANIMACIONES (derecha)
+   ========================================================================== */
 .btn-img {
   width: 45px;
   aspect-ratio: 1/1;
-  border-radius: 100%;
   padding: 7px;
+  background-color: white;
+  border-radius: 100%;
+  box-shadow: var(--sombra);
   cursor: pointer;
-  box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-  background-color: white; 
 }
+
 .btn-img img {
+  display: block;
   width: 100%;
   aspect-ratio: 1/1;
   object-fit: cover;
-  display: block;
   border-radius: 100%;
 }
+
 /* El color va en la imagen, no en el contenedor */
 .btn-img:nth-child(1) img { background-color: #4CAF50; }
 .btn-img:nth-child(2) img { background-color: #FF9800; }
 .btn-img:nth-child(3) img { background-color: #2196F3; }
 .btn-img:nth-child(4) img { background-color: #9C27B0; }
 
-/* =============================================
-   PANEL TEXTURAS (izquierda)
-   ============================================= */
-#texture-controls {
-  position: fixed;
-  left: 8px;
-  top: 10%;
-  /* transform: translateY(-50%); */
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  z-index: 10;
-}
-.country-w{
+/* =====================================================================
+   6. PAÍS Y ESTADÍSTICAS DEL JUGADOR (izquierda)
+   ========================================================================== */
+.country-w {
   width: 55px;
   aspect-ratio: 1/1;
-  background-color: white;
-  box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
   padding: 5px;
+  background-color: white;
   border-radius: 100%;
-}
-.country-img img{
-  display: block;
-  object-fit: contain;
-  width: 100%;
-  border-radius: 100%;
-  background: linear-gradient(180deg, #8bd636, #7cc057);
+  box-shadow: var(--sombra);
 }
 
+.country-img img {
+  display: block;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 100%;
+  background: var(--verde);
+}
+
+/* Botón de trivia */
 #texture-controls button {
-  /* padding: 8px 12px; */
-  color: white;
+  width: 55px;
+  aspect-ratio: 1/1;
   border: none;
   border-radius: 100%;
-  cursor: pointer;
-  /* font-size: 12px; */
-  width: 55px;
-  aspect-ratio: 1/1;
+  background: var(--verde);
+  box-shadow: var(--sombra);
+  color: white;
   font-size: 18px;
-  background: linear-gradient(180deg, #8bd636, #7cc057);
-  box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
 }
 
+/* Tarjetas de nivel, fuerza y total */
 .lvl-wrapper,
 .p-wrapper,
-.t-wrapper{
-  background: white;
+.t-wrapper {
   padding: 5px;
+  background: white;
   border-radius: 25px;
-  /* color: black; */
-  /* font-size: 12px; */
   text-align: center;
-  
-  /* opacity: 0; */
   pointer-events: none;
   transition: opacity 0.3s;
 }
-.lvl-wrapper {
-  display: block; /* ocupa todo el ancho disponible */
-}
+
+/* Ancho según el contenido */
 .p-wrapper,
 .t-wrapper {
-  display: inline-flex; /* ← ancho según contenido */
-  align-self: flex-start; /* ← evita que se estire en el flex column */
+  display: inline-flex;
+  align-self: flex-start;
 }
+
 .lvl-ui,
 .p-ui,
-.t-ui{
-  /* background-color: red; */
+.t-ui {
   display: flex;
   gap: 10px;
 }
+
+/* Etiqueta verde */
 .lvl-no,
 .p-no,
-.t-no{
-  background: linear-gradient(180deg, #8bd636, #7cc057);
-  border-radius: 15px;
+.t-no {
   padding: 7px 15px;
-
+  background: var(--verde);
+  border-radius: 15px;
+  color: var(--verde-oscuro);
   font-weight: 700;
-  color: #126d25;
 }
-.lvl-no span:nth-child(1){color: #126d25;}
-.lvl-no span:nth-child(2){color: white;}
 
+.lvl-no span:nth-child(2) {
+  color: white;
+}
+
+/* Valor */
 .lvl-bar,
 .p-bar,
-.t-bar{
-  /* background-color: yellow; */
+.t-bar {
   display: flex;
   flex-direction: column;
-  /* align-items: center; */
   justify-content: center;
   gap: 5px;
   margin-right: 10px;
 }
+
 .p-bar span,
-.t-bar span{
+.t-bar span {
   color: grey;
 }
-.lvlb{
-  background-color: rgb(68, 68, 68);
-  /* height: 17px; */
+
+/* Barra de nivel */
+.lvlb {
   flex: 1;
   width: 80px;
-  border-radius: 10px;
   border: none;
-}
-.lvlb-progress{
-  height: 100%;
-  width: 0%;
-  background-color: rgb(255, 187, 60);
   border-radius: 10px;
+  background-color: rgb(68, 68, 68);
 }
-.lvl-bar span{
-  font-size: small;
+
+.lvlb-progress {
+  width: 0%;
+  height: 100%;
+  border-radius: 10px;
+  background-color: rgb(255, 187, 60);
+}
+
+.lvl-bar span {
   display: flex;
   color: grey;
+  font-size: small;
 }
 
-/* =============================================
-   BOTONES PREV / NEXT
-   ============================================= */
-.btn-prev-next {
-    position: fixed;
-    bottom: 35%;
-    left: 50%;
-
-    transform: translateX(-50%);
-    display: flex;
-    
-    /* background-color: green; */
-
-    width: 70%;
-    justify-content: space-between;
-    z-index: 10;
-}
-#prev-btn, #next-btn{
-  border-radius: 100%;
-  font-size: 16px;
-  box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-
-  width: 35px;
-  background-color: white;
-  aspect-ratio: 1/1;
-  padding: 5px;
-  z-index: 5;
-}
-#prev-btn span, #next-btn span{
-  background: linear-gradient(180deg, #8bd636, #7cc057);
-    flex: 1;
-    aspect-ratio: 1/1;
-    border-radius: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: white;
-}
-
-/* =============================================
-   INFO DEL PLAYER
-   ============================================= */
-
+/* =====================================================================
+   7. INFORMACIÓN DEL JUGADOR
+   ========================================================================== */
 .ui-player {
   position: fixed;
-
-  width: 90%;
-  padding: 10px;
-
   left: 50%;
   bottom: 20px;
   transform: translateX(-50%);
+  z-index: 9998;
+  width: 90%;
+  padding: 10px;
   background: white;
   border-radius: 15px;
-  z-index: 9998;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
+
 .ui-header {
   display: flex;
   flex-direction: column;
 }
+
 .ui-title {
-    margin-top: -50px;
+  width: 80%;
+  margin-top: -50px;
+  padding: 7px;
+  background-color: white;
+  border-radius: 40px;
+  box-shadow: var(--sombra);
+  font-size: 32px;
+  font-weight: 900;
+}
 
-    font-size: 32px;
-    font-weight: 900;
-    background-color: white;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
-    padding: 7px;
-    border-radius: 40px;
+.ui-wrap-title {
+  display: flex;
+  background: var(--verde);
+  border-radius: 40px;
+}
 
-    width: 80%;
+.uic {
+  position: relative;
+  width: 50px;
+  aspect-ratio: 1/1;
+  background-color: white;
+  border-radius: 100%;
 }
-.ui-wrap-title{
-    display: flex;
-    background: linear-gradient(180deg, #8bd636, #7cc057);
-    border-radius: 40px;
-}
-.uic{
-    background-color: white;
-    border-radius: 100%;
-    aspect-ratio: 1/1;
-    width: 50px;
-    position: relative;
-}
+
 .uic > img {
-    width: 70px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    aspect-ratio: 1/1;
-    position: absolute;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70px;
+  aspect-ratio: 1/1;
 }
-.ui-name{
-    border-radius: 40px;
 
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: white;
-
-    font-size: large;
+.ui-name {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 40px;
+  color: white;
+  font-size: large;
 }
 
 #player-name {
-    background: repeating-linear-gradient( 
-        45deg, rgba(128, 128, 128, 0.3), rgba(128, 128, 128, 0.3) 5px, #ffffff 5px, 
-        #ffffff 25px);
-
-    margin-top: 15px;
-    font-size: 22px;
-    padding: 20px;
-    /* background-color: green; */
-    border: 2px dashed grey;
-    border-radius: 15px;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    opacity: .3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 20px;
+  border: 2px dashed grey;
+  border-radius: 15px;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(128, 128, 128, 0.3), rgba(128, 128, 128, 0.3) 5px,
+    #ffffff 5px, #ffffff 25px);
+  font-size: 22px;
+  opacity: 0.3;
 }
+
+/* Cuando hay información del jugador */
 #player-name.activo {
-  font-size: 12px; /* tamaño cuando hay info */
+  font-size: 12px;
 }
 
-/*  */
-/* cartas */
+/* =====================================================================
+   8. CARTAS DE INFORMACIÓN
+   ========================================================================== */
 .card-stack {
-    position: relative;
-    width: 190px;
-    height: 280px;
-    /* background-color: pink; */
+  position: relative;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -70%);
+  z-index: 999;
+  width: 190px;
+  height: 280px;
+}
 
-    
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -70%);
-    z-index: 999;
-  }
-  
-  .card {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    background: white;
-    /* border: 1px solid #ccc; */
-    border-radius: 10px;
-    padding: 0 10px;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+.card {
+  position: absolute;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+  text-align: center;
+}
 
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+.card span {
+  font-size: 10px;
+}
 
-    /* font-weight: bold; */
-    z-index: 10;
+.card:nth-child(1) { rotate: -15deg; left: 0; z-index: 13; background-color: #f7bd00; }
+.card:nth-child(2) { z-index: 12; background-color: #e01c1c; color: white; }
+.card:nth-child(3) { rotate: 15deg; z-index: 11; background-color: #f7bd00; }
 
-  }
-  .card span{
-    font-size: 10px;
-  }
+/* Animación al pasar el cursor */
+.card:nth-child(1):hover,
+.card:nth-child(2):hover,
+.card:nth-child(3):hover {
+  transform: translateY(-10px);
+  transition: transform 0.3s ease;
+}
 
-  /* bloqueado */
-  .card-overlay{
-    background-color: rgba(0, 0, 0, 0.3);
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backdrop-filter: blur(2px);
-    border-radius: 10px;
+.card:nth-child(2):hover,
+.card:nth-child(3):hover {
+  z-index: 14;
+}
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  .block-w{
-    width: 60%;
-    padding: 20px 10px;
-    border-radius: 25px;
-    background-color: #3696d6;
-    position: relative;
-  }
-  .block-bg{
-        background-color: white;
-    padding: 10px;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -60%);
-    width: 60px;
-    aspect-ratio: 1 / 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 100%;
-    box-shadow: 0 5px 2px rgba(0, 0, 0, 0.6);
+/* =====================================================================
+   9. CARTA BLOQUEADA
+   ========================================================================== */
+.card-overlay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(2px);
+  border-radius: 10px;
+}
 
-  }
-  .bbg{
-    width: 100%;
-    padding: 7px;
-    border-radius: 100%;
-    background: linear-gradient(180deg, #3696d6, #5c6fdb);
-  }
-  .bbg img{
-    display: block;
-    width: 100%;
-    aspect-ratio: 1/1;
-    object-fit: contain;
-    
-  }
-  
-  .card:nth-child(1) { rotate: -15deg; left: 0; z-index: 13; background-color: #f7bd00;}
-  .card:nth-child(2) {   z-index: 12; background-color: #e01c1c; color: white;}
-  .card:nth-child(3) {  rotate: 15deg; z-index: 11; background-color: #f7bd00;}
+.block-w {
+  position: relative;
+  width: 60%;
+  padding: 20px 10px;
+  background-color: #3696d6;
+  border-radius: 25px;
+}
 
-/* animacion */
-  .card:nth-child(1):hover {
-    transform: translateY(-10px);
-    transition: transform 0.3s ease;
-  }
-  .card:nth-child(2):hover {
-    transform: translateY(-10px);
-    transition: transform 0.3s ease;
-    z-index: 14;
+.block-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  width: 60px;
+  aspect-ratio: 1/1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  background-color: white;
+  border-radius: 100%;
+  box-shadow: var(--sombra);
+}
 
-  }
-  .card:nth-child(3):hover {
-    transform: translateY(-10px);
-    transition: transform 0.3s ease;
-    z-index: 14;
+.bbg {
+  width: 100%;
+  padding: 7px;
+  border-radius: 100%;
+  background: linear-gradient(180deg, #3696d6, #5c6fdb);
+}
 
-  } 
+.bbg img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: contain;
+}
